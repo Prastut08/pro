@@ -1,0 +1,1265 @@
+import { Router } from 'express';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import crypto from 'crypto';
+import { db } from '../../db/index.ts';
+import {
+  customerProfiles,
+  freelancerProfiles,
+  generatedPdfs,
+  notifications,
+  projectApplications,
+  projectAttachments,
+  projectRequirements,
+  projects,
+  recentlyViewedProjects,
+  savedProjects,
+  users,
+  type ChatMessageEntry,
+  type ProjectBriefData,
+} from '../../db/schema.ts';
+import { isAdminEmail, optionalAuth, requireAuth, requireRole, type AuthRequest } from '../../middleware/auth.ts';
+import {
+  generateOpeningConsultantGreeting,
+  mergeBriefData,
+  runConsultantTurn,
+} from '../ai-consultant.ts';
+import { calculateProjectMatch } from '../matching.ts';
+import { generateProjectRequirementPdf } from '../pdf-generator.ts';
+import { emitToUser } from '../ws.ts';
+
+export const projectsRouter = Router();
+
+const MAX_ATTACHMENT_DATA_LEN = 6_500_000;
+const ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'application/pdf',
+]);
+
+function deriveProjectMetaFromBrief(brief: ProjectBriefData, fallbackTitle: string) {
+  const skills = new Set<string>();
+  const tech = new Set<string>();
+
+  if (brief.features) {
+    for (const f of brief.features) {
+      const lower = f.toLowerCase();
+      if (lower.includes('payment') || lower.includes('stripe') || lower.includes('checkout')) {
+        skills.add('Payments Integration');
+      }
+      if (lower.includes('auth') || lower.includes('login')) skills.add('Authentication');
+      if (lower.includes('dashboard') || lower.includes('admin')) skills.add('Dashboard UI');
+      if (lower.includes('ai')) skills.add('AI Integration');
+      if (lower.includes('seo')) skills.add('Technical SEO');
+      if (lower.includes('cms') || lower.includes('content')) skills.add('CMS');
+      if (lower.includes('chat') || lower.includes('real-time') || lower.includes('realtime')) {
+        skills.add('Real-Time Messaging');
+      }
+      if (lower.includes('booking') || lower.includes('calendar')) skills.add('Booking Systems');
+      if (lower.includes('search') || lower.includes('filter')) skills.add('Search & Filtering');
+    }
+  }
+  if (brief.designStyle && brief.designStyle.length > 0) skills.add('UI/UX Design');
+  if (brief.mobileResponsiveness) skills.add('Responsive Design');
+  if (brief.websiteType) skills.add(brief.websiteType);
+
+  if (brief.preferredFrontend && !brief.preferredFrontend.toLowerCase().includes('recommend')) {
+    tech.add(brief.preferredFrontend);
+  }
+  if (brief.preferredBackend && !brief.preferredBackend.toLowerCase().includes('recommend')) {
+    tech.add(brief.preferredBackend);
+  }
+  if (brief.databasePreference && !brief.databasePreference.toLowerCase().includes('recommend')) {
+    tech.add(brief.databasePreference);
+  }
+
+  let budgetLabel = brief.budgetLabel ?? '';
+  if (!budgetLabel && (brief.budgetMin || brief.budgetMax)) {
+    if (brief.budgetMin && brief.budgetMax) {
+      budgetLabel = `$${brief.budgetMin.toLocaleString()} – $${brief.budgetMax.toLocaleString()}`;
+    } else if (brief.budgetMax) {
+      budgetLabel = `Up to $${brief.budgetMax.toLocaleString()}`;
+    } else if (brief.budgetMin) {
+      budgetLabel = `From $${brief.budgetMin.toLocaleString()}`;
+    }
+  }
+
+  return {
+    title: brief.projectName?.trim() || fallbackTitle,
+    summary:
+      brief.businessPurpose?.trim() ||
+      brief.problemSolved?.trim() ||
+      brief.customWebsiteDescription?.trim() ||
+      '',
+    businessCategory: brief.industry?.trim() || undefined,
+    websiteType: brief.websiteType?.trim() || undefined,
+    budgetMin: typeof brief.budgetMin === 'number' ? brief.budgetMin : undefined,
+    budgetMax: typeof brief.budgetMax === 'number' ? brief.budgetMax : undefined,
+    budgetLabel: budgetLabel || undefined,
+    deliveryTimeline: brief.deliveryTimeline?.trim() || brief.preferredDeliveryDate?.trim() || undefined,
+    urgency: brief.urgency?.trim() || undefined,
+    designAtmosphere:
+      brief.designStyle && brief.designStyle.length > 0
+        ? brief.designStyle.slice(0, 2).join(' · ')
+        : undefined,
+    colorMode: brief.colorMode || undefined,
+    primaryColor: brief.primaryColor || undefined,
+    secondaryColor: brief.secondaryColor || undefined,
+    requiredSkills: skills.size > 0 ? Array.from(skills) : undefined,
+    preferredTechStack: tech.size > 0 ? Array.from(tech) : undefined,
+  };
+}
+
+// Public landing page preview: returns REAL published projects only (never fake rows)
+projectsRouter.get('/public/projects', async (_req, res) => {
+  try {
+    const rows = await db
+      .select({
+        id: projects.id,
+        title: projects.title,
+        summary: projects.summary,
+        businessCategory: projects.businessCategory,
+        websiteType: projects.websiteType,
+        budgetLabel: projects.budgetLabel,
+        deliveryTimeline: projects.deliveryTimeline,
+        requiredSkills: projects.requiredSkills,
+        preferredTechStack: projects.preferredTechStack,
+        designAtmosphere: projects.designAtmosphere,
+        publishedAt: projects.publishedAt,
+      })
+      .from(projects)
+      .where(and(eq(projects.status, 'published'), eq(projects.visibility, 'public')))
+      .orderBy(desc(projects.publishedAt))
+      .limit(6);
+
+    const [{ totalPublished }] = await db
+      .select({ totalPublished: sql<number>`count(*)::int` })
+      .from(projects)
+      .where(and(eq(projects.status, 'published'), eq(projects.visibility, 'public')));
+
+    const [{ totalFreelancers }] = await db
+      .select({ totalFreelancers: sql<number>`count(*)::int` })
+      .from(freelancerProfiles);
+
+    res.json({
+      projects: rows,
+      stats: {
+        publishedProjects: totalPublished,
+        registeredFreelancers: totalFreelancers,
+      },
+    });
+  } catch (error) {
+    console.error('GET /api/public/projects failed:', error);
+    res.status(500).json({ error: 'Unable to load published projects.' });
+  }
+});
+
+// List customer's own projects
+projectsRouter.get('/projects', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const user = req.dbUser!;
+    const rows = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.customerUserId, user.id))
+      .orderBy(desc(projects.updatedAt));
+
+    if (rows.length === 0) {
+      res.json({ projects: [] });
+      return;
+    }
+
+    const projectIds = rows.map((p) => p.id);
+    const pdfRows = await db
+      .select({
+        id: generatedPdfs.id,
+        projectId: generatedPdfs.projectId,
+        version: generatedPdfs.version,
+        fileName: generatedPdfs.fileName,
+        createdAt: generatedPdfs.createdAt,
+      })
+      .from(generatedPdfs)
+      .where(inArray(generatedPdfs.projectId, projectIds))
+      .orderBy(desc(generatedPdfs.version));
+
+    const appCounts = await db
+      .select({
+        projectId: projectApplications.projectId,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(projectApplications)
+      .where(inArray(projectApplications.projectId, projectIds))
+      .groupBy(projectApplications.projectId);
+
+    const countMap = new Map(appCounts.map((c) => [c.projectId, c.count]));
+    const latestPdfMap = new Map<number, (typeof pdfRows)[number]>();
+    for (const pdf of pdfRows) {
+      if (!latestPdfMap.has(pdf.projectId)) latestPdfMap.set(pdf.projectId, pdf);
+    }
+
+    res.json({
+      projects: rows.map((p) => ({
+        ...p,
+        applicationCount: countMap.get(p.id) ?? 0,
+        latestPdf: latestPdfMap.get(p.id) ?? null,
+      })),
+    });
+  } catch (error) {
+    console.error('GET /api/projects failed:', error);
+    res.status(500).json({ error: 'Unable to load your projects.' });
+  }
+});
+
+// Create a new project & initialize AI consultant row
+projectsRouter.post('/projects', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const schema = z.object({
+      title: z.string().trim().min(2).max(160),
+      websiteType: z.string().trim().max(100).optional().default('Business Website'),
+      businessCategory: z.string().trim().max(100).optional().default('General'),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please provide a project title (at least 2 characters).' });
+      return;
+    }
+
+    const user = req.dbUser!;
+    const [created] = await db
+      .insert(projects)
+      .values({
+        customerUserId: user.id,
+        title: parsed.data.title,
+        websiteType: parsed.data.websiteType,
+        businessCategory: parsed.data.businessCategory,
+        status: 'interviewing',
+        interviewProgress: 0,
+      })
+      .returning();
+
+    await db.insert(projectRequirements).values({
+      projectId: created.id,
+      data: {
+        projectName: parsed.data.title,
+        websiteType: parsed.data.websiteType,
+        industry: parsed.data.businessCategory,
+      },
+      aiConversation: [],
+      completedSections: [],
+    });
+
+    res.status(201).json({ project: created });
+  } catch (error) {
+    console.error('POST /api/projects failed:', error);
+    res.status(500).json({ error: 'Unable to create project.' });
+  }
+});
+
+// Get full project details (RBAC-checked, private customer contact hidden unless unlocked)
+projectsRouter.get('/projects/:id', optionalAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      res.status(400).json({ error: 'Invalid project ID.' });
+      return;
+    }
+
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .limit(1);
+
+    if (!project) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const viewer = req.dbUser;
+    const isOwner = viewer?.id === project.customerUserId;
+    const isAdmin = viewer ? viewer.role === 'admin' || isAdminEmail(viewer.email) : false;
+
+    if (!isOwner && !isAdmin && (project.status !== 'published' || project.visibility === 'private')) {
+      res.status(403).json({ error: 'You do not have permission to view this project.' });
+      return;
+    }
+
+    const [requirements] = await db
+      .select()
+      .from(projectRequirements)
+      .where(eq(projectRequirements.projectId, projectId))
+      .limit(1);
+
+    const attachments = await db
+      .select()
+      .from(projectAttachments)
+      .where(eq(projectAttachments.projectId, projectId))
+      .orderBy(desc(projectAttachments.createdAt));
+
+    const pdfs = await db
+      .select({
+        id: generatedPdfs.id,
+        projectId: generatedPdfs.projectId,
+        version: generatedPdfs.version,
+        fileName: generatedPdfs.fileName,
+        title: generatedPdfs.title,
+        summaryNote: generatedPdfs.summaryNote,
+        sizeBytes: generatedPdfs.sizeBytes,
+        createdAt: generatedPdfs.createdAt,
+      })
+      .from(generatedPdfs)
+      .where(eq(generatedPdfs.projectId, projectId))
+      .orderBy(desc(generatedPdfs.version));
+
+    const [ownerProfile] = await db
+      .select()
+      .from(customerProfiles)
+      .where(eq(customerProfiles.userId, project.customerUserId))
+      .limit(1);
+    const [ownerUser] = await db
+      .select({ email: users.email, displayName: users.displayName })
+      .from(users)
+      .where(eq(users.id, project.customerUserId))
+      .limit(1);
+
+    let viewerApplication = null;
+    let isSaved = false;
+    let matchInfo = null;
+    let contactUnlocked = isOwner || isAdmin;
+
+    if (viewer && !isOwner) {
+      const [appRow] = await db
+        .select()
+        .from(projectApplications)
+        .where(
+          and(
+            eq(projectApplications.projectId, projectId),
+            eq(projectApplications.freelancerUserId, viewer.id),
+          ),
+        )
+        .limit(1);
+      if (appRow) {
+        viewerApplication = appRow;
+        if (
+          appRow.contactUnlocked ||
+          appRow.status === 'shortlisted' ||
+          appRow.status === 'accepted'
+        ) {
+          contactUnlocked = true;
+        }
+      }
+
+      const [savedRow] = await db
+        .select()
+        .from(savedProjects)
+        .where(and(eq(savedProjects.userId, viewer.id), eq(savedProjects.projectId, projectId)))
+        .limit(1);
+      isSaved = Boolean(savedRow);
+
+      const [fProfile] = await db
+        .select()
+        .from(freelancerProfiles)
+        .where(eq(freelancerProfiles.userId, viewer.id))
+        .limit(1);
+      if (fProfile) {
+        matchInfo = calculateProjectMatch(project, fProfile);
+      }
+
+      // Record recently viewed
+      await db
+        .insert(recentlyViewedProjects)
+        .values({
+          userId: viewer.id,
+          projectId,
+          viewedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [recentlyViewedProjects.userId, recentlyViewedProjects.projectId],
+          set: { viewedAt: new Date() },
+        });
+    }
+
+    res.json({
+      project,
+      requirements: isOwner || isAdmin
+        ? requirements ?? null
+        : requirements
+          ? {
+              data: requirements.data,
+              completedSections: requirements.completedSections,
+              updatedAt: requirements.updatedAt,
+            }
+          : null,
+      attachments: isOwner || isAdmin ? attachments : attachments.filter((a) => a.category !== 'document'),
+      pdfs,
+      customer: {
+        displayName: contactUnlocked
+          ? ownerProfile?.fullName || ownerUser?.displayName || 'Project Owner'
+          : ownerProfile?.companyName || 'Verified Client',
+        companyName: ownerProfile?.companyName || '',
+        industry: ownerProfile?.industry || project.businessCategory,
+        location: ownerProfile?.location || '',
+        contactUnlocked,
+        email: contactUnlocked ? ownerUser?.email || '' : null,
+        phone: contactUnlocked ? ownerProfile?.phone || '' : null,
+        websiteUrl: contactUnlocked ? ownerProfile?.websiteUrl || '' : null,
+      },
+      viewerApplication,
+      isSaved,
+      match: matchInfo,
+      isOwner,
+    });
+  } catch (error) {
+    console.error('GET /api/projects/:id failed:', error);
+    res.status(500).json({ error: 'Unable to load project details.' });
+  }
+});
+
+// Start AI Consultant session (generates real opening message from Gemini)
+projectsRouter.post('/projects/:id/consultant/start', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
+      .limit(1);
+
+    if (!project) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const [reqRow] = await db
+      .select()
+      .from(projectRequirements)
+      .where(eq(projectRequirements.projectId, projectId))
+      .limit(1);
+
+    if (reqRow && reqRow.aiConversation.length > 0) {
+      res.json({
+        conversation: reqRow.aiConversation,
+        data: reqRow.data,
+        completedSections: reqRow.completedSections,
+        progress: project.interviewProgress,
+      });
+      return;
+    }
+
+    const opening = await generateOpeningConsultantGreeting(project.title, project.websiteType);
+    const assistantMsg: ChatMessageEntry = {
+      id: crypto.randomUUID(),
+      role: 'assistant',
+      content: opening.reply,
+      timestamp: new Date().toISOString(),
+      category: opening.activeSection,
+      suggestedOptions: opening.suggestedOptions,
+    };
+
+    const nextData = mergeBriefData(reqRow?.data ?? {}, opening.briefUpdates);
+    const conversation = [assistantMsg];
+
+    await db
+      .insert(projectRequirements)
+      .values({
+        projectId,
+        data: nextData,
+        aiConversation: conversation,
+        completedSections: opening.completedSections,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: projectRequirements.projectId,
+        set: {
+          data: nextData,
+          aiConversation: conversation,
+          completedSections: opening.completedSections,
+          updatedAt: new Date(),
+        },
+      });
+
+    await db
+      .update(projects)
+      .set({
+        interviewProgress: opening.progressPercent,
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, projectId));
+
+    res.json({
+      conversation,
+      data: nextData,
+      completedSections: opening.completedSections,
+      progress: opening.progressPercent,
+      activeSection: opening.activeSection,
+      readyForConfirmation: false,
+    });
+  } catch (error) {
+    console.error('POST /api/projects/:id/consultant/start failed:', error);
+    const msg =
+      error instanceof Error ? error.message : 'Unable to start AI consultant interview.';
+    res.status(502).json({ error: msg });
+  }
+});
+
+// Send message to AI Consultant
+projectsRouter.post('/projects/:id/consultant/message', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const schema = z.object({
+      message: z.string().trim().min(1).max(4000),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please enter a message.' });
+      return;
+    }
+
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
+      .limit(1);
+
+    if (!project) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const [reqRow] = await db
+      .select()
+      .from(projectRequirements)
+      .where(eq(projectRequirements.projectId, projectId))
+      .limit(1);
+
+    const attachments = await db
+      .select({ fileName: projectAttachments.fileName, category: projectAttachments.category })
+      .from(projectAttachments)
+      .where(eq(projectAttachments.projectId, projectId));
+
+    const existingBrief = reqRow?.data ?? {};
+    const existingHistory = reqRow?.aiConversation ?? [];
+
+    const turn = await runConsultantTurn({
+      userMessage: parsed.data.message,
+      currentBrief: existingBrief,
+      history: existingHistory,
+      attachmentNames: attachments.map((a) => `${a.fileName} (${a.category})`),
+    });
+
+    const userMsg: ChatMessageEntry = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: parsed.data.message,
+      timestamp: new Date().toISOString(),
+    };
+
+    const assistantMsg: ChatMessageEntry = {
+      id: crypto.randomUUID(),
+      role: 'assistant',
+      content: turn.reply,
+      timestamp: new Date().toISOString(),
+      category: turn.activeSection,
+      suggestedOptions: turn.suggestedOptions,
+    };
+
+    const mergedBrief = mergeBriefData(existingBrief, {
+      ...turn.briefUpdates,
+      openConflicts: turn.conflictsDetected.length > 0 ? turn.conflictsDetected : existingBrief.openConflicts,
+      recommendations:
+        turn.recommendations.length > 0
+          ? Array.from(new Set([...(existingBrief.recommendations ?? []), ...turn.recommendations]))
+          : existingBrief.recommendations,
+    });
+
+    const nextHistory = [...existingHistory, userMsg, assistantMsg];
+    const nextCompletedSections = Array.from(
+      new Set([...(reqRow?.completedSections ?? []), ...turn.completedSections]),
+    );
+
+    await db
+      .insert(projectRequirements)
+      .values({
+        projectId,
+        data: mergedBrief,
+        aiConversation: nextHistory,
+        completedSections: nextCompletedSections,
+        previousInteractionId: turn.interactionId,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: projectRequirements.projectId,
+        set: {
+          data: mergedBrief,
+          aiConversation: nextHistory,
+          completedSections: nextCompletedSections,
+          previousInteractionId: turn.interactionId,
+          updatedAt: new Date(),
+        },
+      });
+
+    const meta = deriveProjectMetaFromBrief(mergedBrief, project.title);
+    await db
+      .update(projects)
+      .set({
+        title: meta.title,
+        summary: meta.summary || project.summary,
+        businessCategory: meta.businessCategory ?? project.businessCategory,
+        websiteType: meta.websiteType ?? project.websiteType,
+        budgetMin: meta.budgetMin ?? project.budgetMin,
+        budgetMax: meta.budgetMax ?? project.budgetMax,
+        budgetLabel: meta.budgetLabel ?? project.budgetLabel,
+        deliveryTimeline: meta.deliveryTimeline ?? project.deliveryTimeline,
+        urgency: meta.urgency ?? project.urgency,
+        designAtmosphere: meta.designAtmosphere ?? project.designAtmosphere,
+        colorMode: meta.colorMode ?? project.colorMode,
+        primaryColor: meta.primaryColor ?? project.primaryColor,
+        secondaryColor: meta.secondaryColor ?? project.secondaryColor,
+        requiredSkills: meta.requiredSkills ?? project.requiredSkills,
+        preferredTechStack: meta.preferredTechStack ?? project.preferredTechStack,
+        interviewProgress: Math.max(project.interviewProgress, turn.progressPercent),
+        interviewComplete: turn.readyForConfirmation || Boolean(mergedBrief.confirmedByCustomer),
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, projectId));
+
+    res.json({
+      conversation: nextHistory,
+      data: mergedBrief,
+      completedSections: nextCompletedSections,
+      progress: Math.max(project.interviewProgress, turn.progressPercent),
+      activeSection: turn.activeSection,
+      readyForConfirmation: turn.readyForConfirmation,
+      conflictsDetected: turn.conflictsDetected,
+      recommendations: turn.recommendations,
+    });
+  } catch (error) {
+    console.error('POST /api/projects/:id/consultant/message failed:', error);
+    const msg =
+      error instanceof Error ? error.message : 'Unable to process AI consultant turn.';
+    res.status(502).json({ error: msg });
+  }
+});
+
+// Direct edit of structured brief fields (lets customers edit previous answers anytime)
+projectsRouter.put('/projects/:id/requirements', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
+      .limit(1);
+    if (!project) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const bodySchema = z.object({
+      data: z.record(z.string(), z.unknown()),
+      requiredSkills: z.array(z.string().trim().max(80)).max(25).optional(),
+      preferredTechStack: z.array(z.string().trim().max(80)).max(25).optional(),
+    });
+    const parsed = bodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid project requirements payload.' });
+      return;
+    }
+
+    const [reqRow] = await db
+      .select()
+      .from(projectRequirements)
+      .where(eq(projectRequirements.projectId, projectId))
+      .limit(1);
+
+    const updatedData = { ...(reqRow?.data ?? {}), ...(parsed.data.data as ProjectBriefData) };
+
+    await db
+      .insert(projectRequirements)
+      .values({
+        projectId,
+        data: updatedData,
+        aiConversation: reqRow?.aiConversation ?? [],
+        completedSections: reqRow?.completedSections ?? [],
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: projectRequirements.projectId,
+        set: {
+          data: updatedData,
+          updatedAt: new Date(),
+        },
+      });
+
+    const meta = deriveProjectMetaFromBrief(updatedData, project.title);
+    const [updatedProject] = await db
+      .update(projects)
+      .set({
+        title: meta.title,
+        summary: meta.summary || project.summary,
+        businessCategory: meta.businessCategory ?? project.businessCategory,
+        websiteType: meta.websiteType ?? project.websiteType,
+        budgetMin: meta.budgetMin ?? project.budgetMin,
+        budgetMax: meta.budgetMax ?? project.budgetMax,
+        budgetLabel: meta.budgetLabel ?? project.budgetLabel,
+        deliveryTimeline: meta.deliveryTimeline ?? project.deliveryTimeline,
+        urgency: meta.urgency ?? project.urgency,
+        designAtmosphere: meta.designAtmosphere ?? project.designAtmosphere,
+        colorMode: meta.colorMode ?? project.colorMode,
+        primaryColor: meta.primaryColor ?? project.primaryColor,
+        secondaryColor: meta.secondaryColor ?? project.secondaryColor,
+        requiredSkills: parsed.data.requiredSkills ?? meta.requiredSkills ?? project.requiredSkills,
+        preferredTechStack:
+          parsed.data.preferredTechStack ?? meta.preferredTechStack ?? project.preferredTechStack,
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, projectId))
+      .returning();
+
+    res.json({ project: updatedProject, data: updatedData });
+  } catch (error) {
+    console.error('PUT /api/projects/:id/requirements failed:', error);
+    res.status(500).json({ error: 'Unable to save project requirements.' });
+  }
+});
+
+// Upload reference attachment (logo, screenshot, reference, document)
+projectsRouter.post('/projects/:id/attachments', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
+      .limit(1);
+    if (!project) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const schema = z.object({
+      fileName: z.string().trim().min(1).max(200),
+      mimeType: z.string().trim(),
+      category: z.enum(['logo', 'reference', 'screenshot', 'document']).default('reference'),
+      dataUrl: z.string().min(10),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please select a valid file.' });
+      return;
+    }
+    if (!ALLOWED_MIME_TYPES.has(parsed.data.mimeType)) {
+      res.status(400).json({ error: 'Only PNG, JPEG, WebP images and PDF files are supported.' });
+      return;
+    }
+    if (
+      parsed.data.dataUrl.length > MAX_ATTACHMENT_DATA_LEN ||
+      !parsed.data.dataUrl.startsWith(`data:${parsed.data.mimeType};base64,`)
+    ) {
+      res.status(400).json({ error: 'File must be under 4.5 MB and match its declared file type.' });
+      return;
+    }
+
+    const approxBytes = Math.round((parsed.data.dataUrl.split(',')[1]?.length ?? 0) * 0.75);
+    const [attachment] = await db
+      .insert(projectAttachments)
+      .values({
+        projectId,
+        uploadedByUserId: req.dbUser!.id,
+        fileName: parsed.data.fileName,
+        mimeType: parsed.data.mimeType,
+        category: parsed.data.category,
+        sizeBytes: approxBytes,
+        dataUrl: parsed.data.dataUrl,
+      })
+      .returning();
+
+    res.status(201).json({ attachment });
+  } catch (error) {
+    console.error('POST /api/projects/:id/attachments failed:', error);
+    res.status(500).json({ error: 'Unable to upload attachment.' });
+  }
+});
+
+projectsRouter.delete('/projects/:id/attachments/:attachmentId', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const attachmentId = Number(req.params['attachmentId']);
+    const [deleted] = await db
+      .delete(projectAttachments)
+      .where(
+        and(
+          eq(projectAttachments.id, attachmentId),
+          eq(projectAttachments.projectId, projectId),
+          eq(projectAttachments.uploadedByUserId, req.dbUser!.id),
+        ),
+      )
+      .returning();
+    if (!deleted) {
+      res.status(404).json({ error: 'Attachment not found.' });
+      return;
+    }
+    res.json({ success: true });
+  } catch (error) {
+    console.error('DELETE attachment failed:', error);
+    res.status(500).json({ error: 'Unable to delete attachment.' });
+  }
+});
+
+// Generate real Project Requirement Document PDF and persist binary in PostgreSQL
+projectsRouter.post('/projects/:id/pdf/generate', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
+      .limit(1);
+    if (!project) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const [reqRow] = await db
+      .select()
+      .from(projectRequirements)
+      .where(eq(projectRequirements.projectId, projectId))
+      .limit(1);
+
+    const attachments = await db
+      .select({
+        fileName: projectAttachments.fileName,
+        category: projectAttachments.category,
+        mimeType: projectAttachments.mimeType,
+        sizeBytes: projectAttachments.sizeBytes,
+      })
+      .from(projectAttachments)
+      .where(eq(projectAttachments.projectId, projectId));
+
+    const [custProfile] = await db
+      .select()
+      .from(customerProfiles)
+      .where(eq(customerProfiles.userId, req.dbUser!.id))
+      .limit(1);
+
+    const existingPdfs = await db
+      .select({ version: generatedPdfs.version })
+      .from(generatedPdfs)
+      .where(eq(generatedPdfs.projectId, projectId))
+      .orderBy(desc(generatedPdfs.version))
+      .limit(1);
+
+    const nextVersion = (existingPdfs[0]?.version ?? 0) + 1;
+
+    const { buffer, fileName } = await generateProjectRequirementPdf({
+      projectId,
+      version: nextVersion,
+      projectTitle: project.title,
+      websiteType: project.websiteType,
+      businessCategory: project.businessCategory,
+      budgetLabel: project.budgetLabel,
+      deliveryTimeline: project.deliveryTimeline,
+      urgency: project.urgency,
+      customerName: custProfile?.fullName || req.dbUser!.displayName || 'Project Owner',
+      customerCompany: custProfile?.companyName || '',
+      customerEmail: req.dbUser!.email,
+      customerPhone: custProfile?.phone || '',
+      customerLocation: custProfile?.location || '',
+      includeCustomerContact: false, // Protect private contact info in shared PDF
+      brief: reqRow?.data ?? {},
+      attachments,
+      requiredSkills: project.requiredSkills,
+      preferredTechStack: project.preferredTechStack,
+    });
+
+    const [savedPdf] = await db
+      .insert(generatedPdfs)
+      .values({
+        projectId,
+        version: nextVersion,
+        fileName,
+        title: `PROJECT REQUIREMENT DOCUMENT — ${project.title}`,
+        summaryNote: String(req.body?.summaryNote ?? `Generated version ${nextVersion}`),
+        pdfBase64: buffer.toString('base64'),
+        sizeBytes: buffer.length,
+      })
+      .returning({
+        id: generatedPdfs.id,
+        projectId: generatedPdfs.projectId,
+        version: generatedPdfs.version,
+        fileName: generatedPdfs.fileName,
+        title: generatedPdfs.title,
+        summaryNote: generatedPdfs.summaryNote,
+        sizeBytes: generatedPdfs.sizeBytes,
+        createdAt: generatedPdfs.createdAt,
+      });
+
+    await db
+      .update(projects)
+      .set({
+        interviewComplete: true,
+        interviewProgress: Math.max(project.interviewProgress, 100),
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, projectId));
+
+    res.status(201).json({ pdf: savedPdf });
+  } catch (error) {
+    console.error('POST /api/projects/:id/pdf/generate failed:', error);
+    res.status(500).json({ error: 'Unable to generate PDF document.' });
+  }
+});
+
+// Download or preview generated PDF (authorized strictly!)
+projectsRouter.get('/pdfs/:pdfId/download', optionalAuth, async (req: AuthRequest, res) => {
+  try {
+    const pdfId = Number(req.params['pdfId']);
+    if (!Number.isInteger(pdfId) || pdfId <= 0) {
+      res.status(400).json({ error: 'Invalid PDF ID.' });
+      return;
+    }
+
+    const [pdf] = await db
+      .select()
+      .from(generatedPdfs)
+      .where(eq(generatedPdfs.id, pdfId))
+      .limit(1);
+    if (!pdf) {
+      res.status(404).json({ error: 'PDF document not found.' });
+      return;
+    }
+
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, pdf.projectId))
+      .limit(1);
+    if (!project) {
+      res.status(404).json({ error: 'Associated project not found.' });
+      return;
+    }
+
+    const viewer = req.dbUser;
+    const isOwner = viewer?.id === project.customerUserId;
+    const isAdmin = viewer ? viewer.role === 'admin' || isAdminEmail(viewer.email) : false;
+
+    if (!isOwner && !isAdmin && (project.status !== 'published' || project.visibility === 'private')) {
+      res.status(403).json({ error: 'You do not have permission to access this PDF.' });
+      return;
+    }
+
+    const buffer = Buffer.from(pdf.pdfBase64, 'base64');
+    const inline = req.query['inline'] === '1';
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `${inline ? 'inline' : 'attachment'}; filename="${pdf.fileName.replace(/["\r\n]/g, '')}"`,
+    );
+    res.setHeader('Content-Length', buffer.length);
+    res.send(buffer);
+  } catch (error) {
+    console.error('GET /api/pdfs/:pdfId/download failed:', error);
+    res.status(500).json({ error: 'Unable to download PDF.' });
+  }
+});
+
+// Publish or update project visibility
+projectsRouter.post('/projects/:id/publish', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const schema = z.object({
+      status: z.enum(['published', 'draft', 'in_review', 'assigned', 'completed']),
+      visibility: z.enum(['public', 'shortlisted', 'private']).optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid status value.' });
+      return;
+    }
+
+    const [existing] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
+      .limit(1);
+    if (!existing) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const [updated] = await db
+      .update(projects)
+      .set({
+        status: parsed.data.status,
+        visibility: parsed.data.visibility ?? existing.visibility,
+        publishedAt:
+          parsed.data.status === 'published' && !existing.publishedAt
+            ? new Date()
+            : existing.publishedAt,
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, projectId))
+      .returning();
+
+    if (parsed.data.status === 'published' && existing.status !== 'published') {
+      const [notif] = await db
+        .insert(notifications)
+        .values({
+          userId: req.dbUser!.id,
+          type: 'project_published',
+          title: 'Project published to marketplace',
+          body: `"${updated.title}" is now visible to matched freelancers.`,
+          linkPath: `/customer`,
+        })
+        .returning();
+      emitToUser(req.dbUser!.id, 'notification:created', notif);
+    }
+
+    res.json({ project: updated });
+  } catch (error) {
+    console.error('POST /api/projects/:id/publish failed:', error);
+    res.status(500).json({ error: 'Unable to update project status.' });
+  }
+});
+
+// Delete a draft/own project
+projectsRouter.delete('/projects/:id', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const [deleted] = await db
+      .delete(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
+      .returning();
+    if (!deleted) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+    res.json({ success: true });
+  } catch (error) {
+    console.error('DELETE /api/projects/:id failed:', error);
+    res.status(500).json({ error: 'Unable to delete project.' });
+  }
+});
+
+// Freelancer discovery feed with real matching scores, filters, sorting, saved & recent
+projectsRouter.get('/feed', requireAuth, requireRole(['freelancer', 'admin']), async (req: AuthRequest, res) => {
+  try {
+    const user = req.dbUser!;
+    const search = String(req.query['search'] ?? '').trim().toLowerCase();
+    const category = String(req.query['category'] ?? '').trim().toLowerCase();
+    const techFilter = String(req.query['tech'] ?? '').trim().toLowerCase();
+    const skillFilter = String(req.query['skill'] ?? '').trim().toLowerCase();
+    const minBudget = req.query['minBudget'] ? Number(req.query['minBudget']) : null;
+    const maxBudget = req.query['maxBudget'] ? Number(req.query['maxBudget']) : null;
+    const sort = String(req.query['sort'] ?? 'recommended');
+    const tab = String(req.query['tab'] ?? 'discover'); // discover | recommended | saved | recent
+    const page = Math.max(1, Number(req.query['page'] ?? 1));
+    const limit = Math.min(24, Math.max(1, Number(req.query['limit'] ?? 12)));
+
+    const [fProfile] = await db
+      .select()
+      .from(freelancerProfiles)
+      .where(eq(freelancerProfiles.userId, user.id))
+      .limit(1);
+
+    const rows = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.status, 'published'), eq(projects.visibility, 'public')))
+      .orderBy(desc(projects.publishedAt));
+
+    const savedRows = await db
+      .select({ projectId: savedProjects.projectId })
+      .from(savedProjects)
+      .where(eq(savedProjects.userId, user.id));
+    const savedSet = new Set(savedRows.map((s) => s.projectId));
+
+    const recentRows = await db
+      .select({ projectId: recentlyViewedProjects.projectId, viewedAt: recentlyViewedProjects.viewedAt })
+      .from(recentlyViewedProjects)
+      .where(eq(recentlyViewedProjects.userId, user.id))
+      .orderBy(desc(recentlyViewedProjects.viewedAt));
+    const recentOrder = new Map(recentRows.map((r, i) => [r.projectId, i]));
+
+    const myApps = await db
+      .select({ projectId: projectApplications.projectId, status: projectApplications.status })
+      .from(projectApplications)
+      .where(eq(projectApplications.freelancerUserId, user.id));
+    const appMap = new Map(myApps.map((a) => [a.projectId, a.status]));
+
+    const customerIds = Array.from(new Set(rows.map((p) => p.customerUserId)));
+    const custProfiles =
+      customerIds.length > 0
+        ? await db
+            .select({
+              userId: customerProfiles.userId,
+              companyName: customerProfiles.companyName,
+              industry: customerProfiles.industry,
+            })
+            .from(customerProfiles)
+            .where(inArray(customerProfiles.userId, customerIds))
+        : [];
+    const custMap = new Map(custProfiles.map((c) => [c.userId, c]));
+
+    const pdfCounts =
+      rows.length > 0
+        ? await db
+            .select({
+              projectId: generatedPdfs.projectId,
+              latestPdfId: sql<number>`max(${generatedPdfs.id})::int`,
+            })
+            .from(generatedPdfs)
+            .where(inArray(generatedPdfs.projectId, rows.map((p) => p.id)))
+            .groupBy(generatedPdfs.projectId)
+        : [];
+    const pdfMap = new Map(pdfCounts.map((c) => [c.projectId, c.latestPdfId]));
+
+    let enriched = rows.map((project) => {
+      const match = fProfile
+        ? calculateProjectMatch(project, fProfile)
+        : {
+            score: 0,
+            breakdown: {
+              skillsScore: 0,
+              techScore: 0,
+              categoryScore: 0,
+              budgetScore: 0,
+              experienceScore: 0,
+              availabilityScore: 0,
+              matchedSkills: [],
+              matchedTech: [],
+              summary: 'Complete your freelancer profile to unlock match scores',
+            },
+          };
+      const cust = custMap.get(project.customerUserId);
+      return {
+        id: project.id,
+        title: project.title,
+        summary: project.summary,
+        businessCategory: project.businessCategory,
+        websiteType: project.websiteType,
+        status: project.status,
+        budgetMin: project.budgetMin,
+        budgetMax: project.budgetMax,
+        budgetLabel: project.budgetLabel,
+        deliveryTimeline: project.deliveryTimeline,
+        urgency: project.urgency,
+        preferredTechStack: project.preferredTechStack,
+        requiredSkills: project.requiredSkills,
+        designAtmosphere: project.designAtmosphere,
+        colorMode: project.colorMode,
+        primaryColor: project.primaryColor,
+        secondaryColor: project.secondaryColor,
+        publishedAt: project.publishedAt,
+        clientLabel: cust?.companyName || 'Verified Client',
+        matchScore: match.score,
+        matchBreakdown: match.breakdown,
+        isSaved: savedSet.has(project.id),
+        applicationStatus: appMap.get(project.id) ?? null,
+        latestPdfId: pdfMap.get(project.id) ?? null,
+        recentRank: recentOrder.get(project.id) ?? 999999,
+      };
+    });
+
+    if (tab === 'saved') {
+      enriched = enriched.filter((p) => p.isSaved);
+    } else if (tab === 'recent') {
+      enriched = enriched.filter((p) => p.recentRank < 999999).sort((a, b) => a.recentRank - b.recentRank);
+    } else if (tab === 'recommended') {
+      enriched = enriched.filter((p) => p.matchScore >= 40 || !fProfile);
+    }
+
+    if (search) {
+      enriched = enriched.filter(
+        (p) =>
+          p.title.toLowerCase().includes(search) ||
+          p.summary.toLowerCase().includes(search) ||
+          p.businessCategory.toLowerCase().includes(search) ||
+          p.websiteType.toLowerCase().includes(search) ||
+          p.requiredSkills.some((s) => s.toLowerCase().includes(search)) ||
+          p.preferredTechStack.some((t) => t.toLowerCase().includes(search)),
+      );
+    }
+    if (category && category !== 'all') {
+      enriched = enriched.filter(
+        (p) =>
+          p.websiteType.toLowerCase().includes(category) ||
+          p.businessCategory.toLowerCase().includes(category),
+      );
+    }
+    if (techFilter && techFilter !== 'all') {
+      enriched = enriched.filter((p) =>
+        p.preferredTechStack.some((t) => t.toLowerCase().includes(techFilter)),
+      );
+    }
+    if (skillFilter && skillFilter !== 'all') {
+      enriched = enriched.filter((p) =>
+        p.requiredSkills.some((s) => s.toLowerCase().includes(skillFilter)),
+      );
+    }
+    if (minBudget !== null && Number.isFinite(minBudget)) {
+      enriched = enriched.filter((p) => (p.budgetMax ?? p.budgetMin ?? 0) >= minBudget);
+    }
+    if (maxBudget !== null && Number.isFinite(maxBudget)) {
+      enriched = enriched.filter((p) => (p.budgetMin ?? p.budgetMax ?? 0) <= maxBudget);
+    }
+
+    if (tab !== 'recent') {
+      if (sort === 'recommended') {
+        enriched.sort((a, b) => b.matchScore - a.matchScore);
+      } else if (sort === 'newest') {
+        enriched.sort(
+          (a, b) =>
+            new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime(),
+        );
+      } else if (sort === 'budget_high') {
+        enriched.sort(
+          (a, b) => (b.budgetMax ?? b.budgetMin ?? 0) - (a.budgetMax ?? a.budgetMin ?? 0),
+        );
+      }
+    }
+
+    const total = enriched.length;
+    const offset = (page - 1) * limit;
+    const items = enriched.slice(offset, offset + limit);
+
+    res.json({
+      items,
+      total,
+      page,
+      hasMore: offset + limit < total,
+      hasFreelancerProfile: Boolean(fProfile?.onboardingCompleted),
+    });
+  } catch (error) {
+    console.error('GET /api/feed failed:', error);
+    res.status(500).json({ error: 'Unable to load project discovery feed.' });
+  }
+});
+
+// Toggle saved project bookmark
+projectsRouter.post('/projects/:id/save', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    const userId = req.dbUser!.id;
+    const [existing] = await db
+      .select()
+      .from(savedProjects)
+      .where(and(eq(savedProjects.userId, userId), eq(savedProjects.projectId, projectId)))
+      .limit(1);
+
+    if (existing) {
+      await db
+        .delete(savedProjects)
+        .where(and(eq(savedProjects.userId, userId), eq(savedProjects.projectId, projectId)));
+      res.json({ saved: false });
+      return;
+    }
+
+    await db.insert(savedProjects).values({ userId, projectId });
+    res.json({ saved: true });
+  } catch (error) {
+    console.error('POST /api/projects/:id/save failed:', error);
+    res.status(500).json({ error: 'Unable to update saved project.' });
+  }
+});

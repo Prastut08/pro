@@ -1,0 +1,6 @@
+{
+  "name": "Draftline",
+  "description": "Two-sided website development marketplace with an AI-powered project discovery consultant, automated Project Requirement Document PDF generation, skill-matched project feed, proposals, and real-time messaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
