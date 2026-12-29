@@ -43,7 +43,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What is included in the generated Project Requirement Document?',
-    a: 'Every completed brief compiles into a formatted multi-page PDF containing a cover sheet, table of contents, business objectives, page structure, color swatches, functional scope, technical architecture, budget, timeline, and attachments.',
+    a: 'Every completed Webora RAG interview compiles into both a structured plain-text (.TXT) document and a formatted multi-page PDF containing business objectives, page structure, color palette, functional scope, technical architecture, budget, timeline, attachments, and the full discovery transcript.',
   },
   {
     q: 'Are my direct contact details visible to every freelancer?',
@@ -94,7 +94,7 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F5F7FB] text-[#17243A]">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#E3E9F2]">
+      <header className="sticky top-0 z-40 glass-bar border-b border-[#E2E8F0]">
         <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <a
             href="/"
@@ -139,18 +139,20 @@ export const LandingPage: React.FC = () => {
         <section className="max-w-[1200px] mx-auto px-6 pt-14 pb-16 lg:pt-20 lg:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="text-xs font-semibold tracking-wider text-[#315EAB] mb-4">
-                Structured Website Discovery & Developer Matching
-              </p>
+              <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#EEF3FB] border border-[#315EAB]/20 text-[11px] font-semibold tracking-wide text-[#315EAB] mb-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#315EAB]" />
+                Powered by Webora RAG · 917 Requirement Docs
+              </div>
               <h1
-                className="font-display font-bold tracking-tight text-[#101D35] text-balance leading-[1.08]"
-                style={{ fontSize: 'clamp(2.25rem, 3.8vw, 3.5rem)' }}
+                className="font-display font-bold tracking-tight text-[#101D35] text-balance leading-[1.06]"
+                style={{ fontSize: 'clamp(2.35rem, 3.9vw, 3.55rem)' }}
               >
                 Your Vision. The Right Developer. One Perfect Connection.
               </h1>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-[#52627A] max-w-xl">
-                Describe your dream website, turn your ideas into a structured project brief, and
-                connect with talented developers who can bring it to life.
+                Chat with the Webora RAG AI Consultant to capture every detail, export a clean
+                structured <span className="font-mono text-sm font-medium text-[#101D35]">.TXT</span> or PDF
+                requirement document, and connect with vetted developers.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">

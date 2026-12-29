@@ -2,15 +2,23 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
+  Check,
   CheckCircle2,
+  ChevronLeft,
+  Copy,
   Download,
   Eye,
+  FileCode2,
   FileText,
   Globe,
+  History,
   Paperclip,
-  Send,
+  PenLine,
+  Sparkles,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
 import type {
@@ -25,6 +33,7 @@ interface AiConsultantStudioProps {
   projectId: number;
   onBack: () => void;
   onProjectUpdated: () => void;
+  onPublished?: () => void;
 }
 
 const SECTION_CODES = [
@@ -42,6 +51,7 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
   projectId,
   onBack,
   onProjectUpdated,
+  onPublished,
 }) => {
   const [project, setProject] = useState<ProjectRecord | null>(null);
   const [conversation, setConversation] = useState<ChatMessageEntry[]>([]);
@@ -51,6 +61,9 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
   const [pdfs, setPdfs] = useState<GeneratedPdfMeta[]>([]);
   const [activeTab, setActiveTab] = useState<'chat' | 'brief' | 'files'>('chat');
   const [input, setInput] = useState('');
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+  const [reviewIndex, setReviewIndex] = useState<number | null>(null);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
@@ -61,6 +74,14 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
   const [notice, setNotice] = useState<string | null>(null);
   const [previewPdfId, setPreviewPdfId] = useState<number | null>(null);
   const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null);
+  const [previewTxtContent, setPreviewTxtContent] = useState<string | null>(null);
+  const [copiedTxt, setCopiedTxt] = useState(false);
+  const [loadingTxt, setLoadingTxt] = useState(false);
+  const [weboraInfo, setWeboraInfo] = useState<{
+    totalDocuments: number;
+    activeLlmProvider: string;
+    activeLlmModel: string;
+  } | null>(null);
   const [uploadCategory, setUploadCategory] = useState<'reference' | 'logo' | 'screenshot' | 'document'>('reference');
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -75,6 +96,9 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
       setProject(json.project);
       setAttachments(json.attachments ?? []);
       setPdfs(json.pdfs ?? []);
+      if (json.project?.interviewComplete || (json.project?.interviewProgress ?? 0) >= 100) {
+        setReadyForConfirmation(true);
+      }
       const req = json.requirements;
       if (req) {
         setBrief(req.data ?? {});
@@ -111,6 +135,21 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
   }, [loadProjectState]);
 
   useEffect(() => {
+    authFetch('/api/webora/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json && typeof json.totalDocuments === 'number') {
+          setWeboraInfo({
+            totalDocuments: json.totalDocuments,
+            activeLlmProvider: json.activeLlmProvider ?? 'webora-guided',
+            activeLlmModel: json.activeLlmModel ?? 'webora-rag',
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [conversation.length, sending]);
 
@@ -127,6 +166,8 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
     setError(null);
     setNotice(null);
     setInput('');
+    setSelectedOptions([]);
+    setReviewIndex(null);
     const optimisticUser: ChatMessageEntry = {
       id: `temp-${Date.now()}`,
       role: 'user',
@@ -233,6 +274,59 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
     }
   };
 
+  const handlePreviewTxt = async () => {
+    setLoadingTxt(true);
+    setError(null);
+    try {
+      await authFetch(`/api/projects/${projectId}/requirements`, {
+        method: 'PUT',
+        body: JSON.stringify({ data: brief }),
+      });
+      const res = await authFetch(`/api/projects/${projectId}/txt?inline=1`);
+      if (!res.ok) throw new Error('Unable to generate TXT preview.');
+      const text = await res.text();
+      setPreviewTxtContent(text);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to preview TXT document.');
+    } finally {
+      setLoadingTxt(false);
+    }
+  };
+
+  const handleDownloadTxt = async () => {
+    setLoadingTxt(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await authFetch(`/api/projects/${projectId}/requirements`, {
+        method: 'PUT',
+        body: JSON.stringify({ data: brief }),
+      });
+      const res = await authFetch(`/api/projects/${projectId}/txt`);
+      if (!res.ok) throw new Error('Unable to download TXT document.');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const slug =
+        (project?.title || 'project')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 48) || 'project';
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}-requirements.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setNotice(`Downloaded ${slug}-requirements.txt from your Webora RAG interview data.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'TXT download failed.');
+    } finally {
+      setLoadingTxt(false);
+    }
+  };
+
   const handleGeneratePdf = async () => {
     setGeneratingPdf(true);
     setError(null);
@@ -311,10 +405,13 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
       setProject(json.project);
       setNotice(
         nextStatus === 'published'
-          ? 'Project published! Eligible freelancers can now discover and apply.'
+          ? 'Project published! It is now visible in your Published section and the Freelancer Post Feed with your .TXT file and details.'
           : 'Project moved back to draft.',
       );
       onProjectUpdated();
+      if (nextStatus === 'published' && onPublished) {
+        onPublished();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update visibility.');
     } finally {
@@ -346,26 +443,151 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
     );
   }
 
-  const lastAssistantMsg = [...conversation].reverse().find((m) => m.role === 'assistant');
+  const assistantMessages = conversation.filter((m) => m.role === 'assistant');
+  const lastAssistantMsg = assistantMessages[assistantMessages.length - 1];
+  const activeStepIndex =
+    reviewIndex !== null && reviewIndex >= 0 && reviewIndex < assistantMessages.length
+      ? reviewIndex
+      : Math.max(0, assistantMessages.length - 1);
+  const currentQuestion = assistantMessages[activeStepIndex] ?? null;
+  const isViewingPastQuestion =
+    assistantMessages.length > 0 && activeStepIndex < assistantMessages.length - 1;
+
+  // Find user's answer immediately following a past question when browsing backwards
+  const pastAnswerForCurrent = (() => {
+    if (!isViewingPastQuestion || !currentQuestion) return null;
+    const msgPos = conversation.findIndex((m) => m.id === currentQuestion.id);
+    if (msgPos >= 0 && conversation[msgPos + 1]?.role === 'user') {
+      return conversation[msgPos + 1].content;
+    }
+    return null;
+  })();
+
+  const aiOptions = (currentQuestion?.suggestedOptions ?? []).filter(
+    (opt) => typeof opt === 'string' && opt.trim().length > 0 && opt.trim() !== '[object Object]',
+  );
+  const inbuiltFallbackBySection: Record<string, string[]> = {
+    A: [
+      'Sell products or services online',
+      'Generate leads & inquiries',
+      'Launch a SaaS or web app',
+      'Build brand presence & portfolio',
+    ],
+    B: [
+      'Business / Corporate Website',
+      'E-commerce Online Store',
+      'SaaS / Web Application',
+      'Portfolio / Booking Platform',
+    ],
+    C: [
+      'Minimal & Clean (Light Mode)',
+      'Modern & Bold (Dark Mode)',
+      'Corporate & Trustworthy',
+      'Editorial & Luxury',
+    ],
+    D: [
+      'User Accounts & Dashboards',
+      'Payment Gateway & Checkout',
+      'Search, Filters & Booking',
+      'Admin Panel & Analytics',
+    ],
+    E: [
+      'Recommend the best stack for me',
+      'Fast SEO-optimized React / Next.js',
+      'Full-stack with Auth & Database',
+      'High security & scalable cloud hosting',
+    ],
+    F: [
+      'I already have copy & images',
+      'I need copywriting created',
+      'I need logo & visual assets',
+      'Mix of existing & new content',
+    ],
+    G: [
+      'Under $1,000 · 2–3 weeks',
+      '$1,000 – $3,000 · 4 weeks',
+      '$3,000 – $7,500 · 6–8 weeks',
+      'Flexible — recommend best budget',
+    ],
+    H: [
+      'Everything looks good — finalize',
+      'Add mobile app support later',
+      'Include ongoing maintenance',
+      'Add multi-language support',
+    ],
+  };
+  const currentSecCode = (currentQuestion?.category ?? 'A').trim().charAt(0).toUpperCase();
+  const currentOptions =
+    aiOptions.length >= 2
+      ? aiOptions
+      : inbuiltFallbackBySection[currentSecCode] ?? inbuiltFallbackBySection['A'];
+
+  const toggleOption = (opt: string) => {
+    setSelectedOptions((prev) =>
+      prev.includes(opt) ? prev.filter((item) => item !== opt) : [...prev, opt],
+    );
+  };
+
+  const composedAnswer = (() => {
+    const parts: string[] = [];
+    if (selectedOptions.length > 0) parts.push(selectedOptions.join(', '));
+    if (input.trim()) parts.push(input.trim());
+    return parts.join('\nExtra details: ');
+  })();
+
+  const isInterviewComplete = Boolean(
+    readyForConfirmation ||
+      project.interviewComplete ||
+      project.interviewProgress >= 95 ||
+      completedSections.length >= 8,
+  );
+  const isPublished = project.status === 'published';
+
+  const handleSubmitStep = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (isViewingPastQuestion) {
+      setReviewIndex(null);
+      return;
+    }
+    if (isInterviewComplete && !composedAnswer.trim()) {
+      handlePublish();
+      return;
+    }
+    if (!composedAnswer.trim() || sending) return;
+    sendMessage(composedAnswer);
+  };
+
+  const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   return (
     <div className="space-y-5">
       {/* Studio Top Bar */}
-      <div className="bg-white border border-[#E3E9F2] rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="studio-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-lg border border-[#E3E9F2] text-[#101D35] hover:bg-[#F5F7FB] cursor-pointer"
+            className="p-2 rounded-lg border border-[#E2E8F0] text-[#101D35] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
             aria-label="Back to projects"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h2 className="font-display text-lg font-bold text-[#101D35]">{project.title}</h2>
-            <p className="text-xs text-[#78869B]">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-lg font-bold tracking-tight text-[#101D35]">
+                {project.title}
+              </h2>
+              {weboraInfo && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF3FB] text-[#315EAB] border border-[#315EAB]/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Webora RAG · {weboraInfo.totalDocuments} docs
+                  {weboraInfo.activeLlmProvider === 'groq' ? ` · Groq` : ''}
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-[#64748B]">
               {project.websiteType} · {project.status} · Discovery progress{' '}
-              <span className="font-mono text-[#101D35] tabular-nums">
+              <span className="font-mono font-semibold text-[#101D35] tabular-nums">
                 {project.interviewProgress}%
               </span>
             </p>
@@ -373,6 +595,26 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handlePreviewTxt}
+            disabled={loadingTxt}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#101D35] bg-white border border-[#E3E9F2] hover:border-[#315EAB] rounded-lg disabled:opacity-60 cursor-pointer"
+          >
+            <Eye className="w-4 h-4 text-[#315EAB]" />
+            Preview .TXT
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadTxt}
+            disabled={loadingTxt}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg disabled:opacity-60 cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            {loadingTxt ? 'Building .TXT...' : 'Download .TXT'}
+          </button>
+
           <button
             type="button"
             onClick={handleGeneratePdf}
@@ -404,28 +646,35 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
       </div>
 
       {/* Progress Track */}
-      <div className="bg-white border border-[#E3E9F2] rounded-xl px-5 py-3.5">
-        <div className="flex items-center justify-between text-xs mb-2">
-          <span className="font-medium text-[#17243A]">Interview Coverage (Sections A–H)</span>
+      <div className="studio-card px-5 py-4">
+        <div className="flex items-center justify-between text-xs mb-2.5">
+          <span className="font-semibold text-[#101D35]">Interview Coverage (Sections A–H)</span>
           <span className="font-mono font-semibold text-[#315EAB] tabular-nums">
             {project.interviewProgress}% complete
           </span>
         </div>
-        <div className="h-1.5 bg-[#E3E9F2] rounded-full overflow-hidden">
+        <div className="h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#315EAB] transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#315EAB] to-[#5B8DEF] rounded-full transition-all duration-500 ease-out"
             style={{ width: `${project.interviewProgress}%` }}
           />
         </div>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px]">
+        <div className="mt-3.5 flex flex-wrap gap-1.5 text-[11px]">
           {SECTION_CODES.map((sec) => {
             const done = completedSections.some((c) => c.startsWith(sec.slice(0, 2)));
+            const isCurrent = lastAssistantMsg?.category?.startsWith(sec.slice(0, 2));
             return (
               <span
                 key={sec}
-                className={done ? 'text-[#101D35] font-semibold' : 'text-[#78869B]'}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border transition-colors ${
+                  done
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold'
+                    : isCurrent
+                      ? 'bg-[#EEF3FB] border-[#315EAB]/40 text-[#315EAB] font-semibold'
+                      : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B]'
+                }`}
               >
-                {done ? '✓ ' : ''}
+                {done && <Check className="w-3 h-3" />}
                 {sec}
               </span>
             );
@@ -453,17 +702,27 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
                 Ready for final confirmation
               </p>
               <p className="text-xs text-[#52627A]">
-                Review or edit your structured brief, then confirm to generate the agency-grade PDF.
+                Review or edit your structured brief, then export your Webora AI requirements as a .TXT document or agency-grade PDF.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleGeneratePdf}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg whitespace-nowrap cursor-pointer"
-          >
-            Confirm & Generate PDF
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadTxt}
+              disabled={loadingTxt}
+              className="px-4 py-2 text-xs font-semibold text-[#315EAB] bg-white border border-[#315EAB]/40 hover:bg-[#EEF3FB] rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-60"
+            >
+              Download .TXT
+            </button>
+            <button
+              type="button"
+              onClick={handleGeneratePdf}
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg whitespace-nowrap cursor-pointer"
+            >
+              Confirm & Generate PDF
+            </button>
+          </div>
         </div>
       )}
 
@@ -485,124 +744,369 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
 
       {/* Split-Pane Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left: Conversational AI Consultant */}
+        {/* Left: Single-Question MCQ AI Consultant Wizard */}
         <section
-          className={`lg:col-span-7 bg-white border border-[#E3E9F2] rounded-xl flex flex-col min-h-[560px] max-h-[720px] ${
+          className={`lg:col-span-7 studio-card flex flex-col min-h-[600px] overflow-hidden ${
             activeTab !== 'chat' ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="px-5 py-3.5 border-b border-[#E3E9F2] flex items-center justify-between">
-            <div>
-              <h3 className="font-display text-sm font-bold text-[#101D35]">
-                AI Project Consultant
-              </h3>
-              <p className="text-xs text-[#78869B]">
-                Conversational discovery · Remembers every answer
-              </p>
-            </div>
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E3E9F2] text-xs font-medium text-[#101D35] hover:bg-[#F5F7FB] cursor-pointer">
-              <Paperclip className="w-3.5 h-3.5 text-[#315EAB]" />
-              Attach File
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp,application/pdf"
-                className="hidden"
-                onChange={handleUploadAttachment}
-              />
-            </label>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-5 space-y-5">
-            {conversation.map((msg) => {
-              const isUser = msg.role === 'user';
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-                >
-                  {!isUser && msg.category && (
-                    <span className="text-[11px] font-medium text-[#315EAB] mb-1">
-                      {msg.category}
+          {/* Wizard Header */}
+          <div className="px-6 py-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#F4F7FD] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#101D35] to-[#315EAB] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-display text-sm font-bold text-[#101D35]">
+                    Webora RAG AI Consultant
+                  </h3>
+                  {assistantMessages.length > 0 && (
+                    <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#101D35] text-white tabular-nums">
+                      Q{activeStepIndex + 1} / {assistantMessages.length}
                     </span>
                   )}
-                  <div
-                    className={`max-w-[88%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
-                      isUser
-                        ? 'bg-[#101D35] text-white'
-                        : 'bg-[#F5F7FB] text-[#17243A] border border-[#E3E9F2]'
-                    }`}
-                  >
-                    {msg.content}
-                  </div>
                 </div>
-              );
-            })}
-
-            {sending && (
-              <div className="flex items-start">
-                <div className="bg-[#F5F7FB] border border-[#E3E9F2] rounded-xl px-4 py-3 text-xs text-[#78869B]">
-                  Drafting next discovery question...
-                </div>
+                <p className="text-xs text-[#64748B]">
+                  {weboraInfo
+                    ? `One question at a time · ${weboraInfo.totalDocuments} docs · ${weboraInfo.activeLlmProvider === 'groq' ? 'Groq AI' : weboraInfo.activeLlmProvider === 'gemini' ? 'Gemini' : 'Guided RAG'}`
+                    : 'Guided discovery · Choose options or write your own answer'}
+                </p>
               </div>
-            )}
-            <div ref={bottomRef} />
-          </div>
+            </div>
 
-          {/* Contextual Quick Replies from Gemini */}
-          {lastAssistantMsg?.suggestedOptions &&
-            lastAssistantMsg.suggestedOptions.length > 0 &&
-            !sending && (
-              <div className="px-5 pt-2 pb-1 flex flex-wrap gap-2">
-                {lastAssistantMsg.suggestedOptions.map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => sendMessage(opt)}
-                    className="px-3 py-1.5 text-xs font-medium rounded-md border border-[#E3E9F2] bg-white hover:border-[#315EAB] hover:text-[#315EAB] text-[#17243A] transition-colors cursor-pointer"
-                  >
-                    {opt}
-                  </button>
-                ))}
+            <div className="flex items-center gap-2">
+              {conversation.length > 0 && (
                 <button
                   type="button"
-                  onClick={() =>
-                    sendMessage("I'm not sure — please recommend what's best for my website.")
-                  }
-                  className="px-3 py-1.5 text-xs font-medium rounded-md border border-[#315EAB]/30 bg-[#EEF3FB] text-[#315EAB] hover:bg-[#315EAB] hover:text-white transition-colors cursor-pointer"
+                  onClick={() => setShowHistoryModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-medium text-[#101D35] hover:border-[#315EAB] hover:text-[#315EAB] transition-colors cursor-pointer"
                 >
-                  Recommend what’s best
+                  <History className="w-3.5 h-3.5" />
+                  History ({conversation.length})
                 </button>
-              </div>
-            )}
+              )}
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-medium text-[#101D35] hover:border-[#315EAB] hover:text-[#315EAB] transition-colors cursor-pointer shrink-0">
+                <Paperclip className="w-3.5 h-3.5" />
+                Attach
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,application/pdf"
+                  className="hidden"
+                  onChange={handleUploadAttachment}
+                />
+              </label>
+            </div>
+          </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendMessage(input);
-            }}
-            className="p-4 border-t border-[#E3E9F2] flex items-end gap-2.5 bg-[#F5F7FB]/60"
-          >
-            <textarea
-              rows={2}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  sendMessage(input);
-                }
-              }}
-              placeholder="Answer in your own words — ask for recommendations anytime..."
-              className="flex-1 px-3.5 py-2.5 text-sm bg-white border border-[#E3E9F2] rounded-lg focus:outline-none focus:border-[#315EAB] resize-none"
-            />
-            <button
-              type="submit"
-              disabled={sending || !input.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg disabled:opacity-50 cursor-pointer shrink-0"
-            >
-              <Send className="w-4 h-4" />
-              Send
-            </button>
+          {/* Focused Single-Question Stage */}
+          <form onSubmit={handleSubmitStep} className="flex-1 flex flex-col bg-[#FCFDFE]">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col justify-center">
+              {sending ? (
+                <div className="question-enter py-16 text-center space-y-4">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EEF3FB] text-[#315EAB] border border-[#315EAB]/20 flex items-center justify-center">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="font-display text-base font-bold text-[#101D35]">
+                      Preparing your next question…
+                    </p>
+                    <p className="text-xs text-[#64748B]">
+                      Searching Webora RAG knowledge base and tailoring options to your project
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#E2E8F0]">
+                    <span className="w-2 h-2 rounded-full bg-[#315EAB] typing-dot" />
+                    <span className="w-2 h-2 rounded-full bg-[#315EAB] typing-dot" />
+                    <span className="w-2 h-2 rounded-full bg-[#315EAB] typing-dot" />
+                  </div>
+                </div>
+              ) : !currentQuestion ? (
+                <div className="py-16 text-center space-y-2">
+                  <p className="font-display text-base font-bold text-[#101D35]">
+                    Initializing your AI consultation…
+                  </p>
+                  <p className="text-xs text-[#64748B]">
+                    Your first guided question will appear in a moment.
+                  </p>
+                </div>
+              ) : (
+                <div key={currentQuestion.id} className="question-enter space-y-6">
+                  {/* Section Badge + Review Banner */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF3FB] border border-[#315EAB]/20 text-[11px] font-semibold tracking-wide text-[#315EAB]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#315EAB]" />
+                      {currentQuestion.category || 'Guided Discovery'}
+                    </span>
+                    {isViewingPastQuestion && (
+                      <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                        Viewing previous question
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Single Focused Question */}
+                  <div className="space-y-2">
+                    <h4 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#101D35] leading-snug text-balance">
+                      {currentQuestion.content}
+                    </h4>
+                    <p className="text-xs text-[#64748B]">
+                      {isViewingPastQuestion
+                        ? 'Your recorded answer for this step is shown below.'
+                        : currentOptions.length > 0
+                          ? 'Select one or more options below, add extra details, or write something completely different.'
+                          : 'Write your answer freely in your own words — as brief or detailed as you like.'}
+                    </p>
+                  </div>
+
+                  {/* Past Answer View vs Conditional MCQ Options + Writing Box */}
+                  {isViewingPastQuestion ? (
+                    <div className="p-5 rounded-xl bg-white border border-[#E2E8F0] shadow-xs space-y-1.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        Your Answer
+                      </p>
+                      <p className="text-sm font-medium text-[#101D35] whitespace-pre-wrap leading-relaxed">
+                        {pastAnswerForCurrent || '(No answer recorded)'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-5">
+                      {currentOptions.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {currentOptions.map((opt, idx) => {
+                            const selected = selectedOptions.includes(opt);
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => toggleOption(opt)}
+                                className={`mcq-card text-left p-4 rounded-xl border flex items-start gap-3 cursor-pointer ${
+                                  selected
+                                    ? 'mcq-card-selected'
+                                    : 'bg-white border-[#E2E8F0]'
+                                }`}
+                              >
+                                <span
+                                  className={`w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
+                                    selected
+                                      ? 'bg-[#315EAB] text-white'
+                                      : 'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]'
+                                  }`}
+                                >
+                                  {selected ? <Check className="w-3.5 h-3.5" /> : optionLetters[idx] || idx + 1}
+                                </span>
+                                <span
+                                  className={`text-sm leading-snug pt-0.5 ${
+                                    selected ? 'font-semibold text-[#101D35]' : 'font-medium text-[#334155]'
+                                  }`}
+                                >
+                                  {opt}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label
+                            htmlFor="open-answer-input"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#101D35]"
+                          >
+                            <PenLine className="w-3.5 h-3.5 text-[#315EAB]" />
+                            {currentOptions.length > 0
+                              ? selectedOptions.length > 0
+                                ? 'Add extra details (optional)'
+                                : 'Or write your own answer'
+                              : 'Your Answer'}
+                          </label>
+                          <div className="flex items-center gap-3">
+                            {selectedOptions.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedOptions([])}
+                                className="text-[11px] font-medium text-[#64748B] hover:text-[#101D35] cursor-pointer"
+                              >
+                                Clear selected ({selectedOptions.length})
+                              </button>
+                            )}
+                            {input.trim().length > 0 && (
+                              <span className="font-mono text-[11px] text-[#64748B] tabular-nums">
+                                {input.trim().length} chars
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <textarea
+                          id="open-answer-input"
+                          rows={currentOptions.length > 0 ? 3 : 5}
+                          autoFocus={currentOptions.length === 0}
+                          value={input}
+                          onChange={(e) => setInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                              e.preventDefault();
+                              handleSubmitStep();
+                            }
+                          }}
+                          placeholder={
+                            currentOptions.length > 0
+                              ? 'Add specific details, examples, or write something completely different…'
+                              : 'Describe your answer in detail — goals, features, style, preferences, or anything else on your mind…'
+                          }
+                          className={`w-full px-4 py-3.5 text-sm leading-relaxed bg-white border border-[#E2E8F0] rounded-xl shadow-xs focus:outline-none focus:border-[#315EAB] focus:ring-2 focus:ring-[#315EAB]/15 resize-y placeholder:text-[#94A3B8] ${
+                            currentOptions.length > 0 ? 'min-h-[96px]' : 'min-h-[140px]'
+                          }`}
+                        />
+                        <p className="text-[11px] text-[#94A3B8]">
+                          Press <kbd className="px-1.5 py-0.5 rounded bg-[#F1F5F9] border border-[#E2E8F0] font-mono text-[10px] text-[#475569]">Ctrl/⌘ + Enter</kbd> to submit and move to the next question.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Completion & Publish Card when all AI questions are done */}
+                  {isInterviewComplete && !isViewingPastQuestion && (
+                    <div className="p-4 rounded-xl bg-gradient-to-r from-[#EEF3FB] to-[#F0FDF4] border border-[#315EAB]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-bold text-[#101D35]">
+                            {isPublished ? 'Published to Freelancer Feed' : 'All AI Questions Complete'}
+                          </p>
+                          <p className="text-xs text-[#52627A]">
+                            {isPublished
+                              ? 'Your project is live in your Published section and the Freelancer Post Feed with your .TXT file and details.'
+                              : 'Ready to publish! Clicking Publish Project posts it to your Published section and the Freelancer Post Feed with your .TXT file and details.'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={handlePreviewTxt}
+                          disabled={loadingTxt}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#101D35] bg-white border border-[#E2E8F0] hover:border-[#315EAB] rounded-lg cursor-pointer disabled:opacity-60"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-[#315EAB]" />
+                          Preview .TXT
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handlePublish}
+                          disabled={publishing}
+                          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer disabled:opacity-60"
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                          {publishing
+                            ? 'Updating…'
+                            : isPublished
+                              ? 'Unpublish'
+                              : 'Publish Project'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Compact Webora RAG Reference Pills */}
+                  {currentQuestion.ragReferences && currentQuestion.ragReferences.length > 0 && (
+                    <div className="pt-2 border-t border-[#F1F5F9] flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8] mr-1">
+                        Webora Context:
+                      </span>
+                      {currentQuestion.ragReferences.slice(0, 3).map((ref, idx) => (
+                        <span
+                          key={`${currentQuestion.id}-rag-${idx}`}
+                          title={`${ref.dataset} (${ref.category})`}
+                          className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#EEF3FB] text-[#315EAB] border border-[#315EAB]/15"
+                        >
+                          {ref.content.slice(0, 28)}
+                          {ref.content.length > 28 ? '…' : ''}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Step Navigation Bar */}
+            <div className="px-6 py-4 border-t border-[#E2E8F0] bg-white flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={activeStepIndex <= 0 || sending}
+                  onClick={() => setReviewIndex(Math.max(0, activeStepIndex - 1))}
+                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-[#475569] border border-[#E2E8F0] rounded-lg hover:bg-[#F4F6FA] disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  Previous
+                </button>
+
+                {!isViewingPastQuestion && !sending && currentQuestion && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      sendMessage("I'm not sure — please recommend what's best for my website.")
+                    }
+                    className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#315EAB]/25 bg-[#EEF3FB] text-[#315EAB] hover:bg-[#315EAB] hover:text-white transition-colors cursor-pointer"
+                  >
+                    Recommend best
+                  </button>
+                )}
+              </div>
+
+              {isViewingPastQuestion ? (
+                <button
+                  type="button"
+                  onClick={() => setReviewIndex(null)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-[#101D35] hover:bg-[#1A2D4F] rounded-xl cursor-pointer"
+                >
+                  Back to Current Question
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : isInterviewComplete ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {composedAnswer.trim().length > 0 && (
+                    <button
+                      type="button"
+                      disabled={sending}
+                      onClick={() => sendMessage(composedAnswer)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#315EAB] bg-white border border-[#315EAB]/40 hover:bg-[#EEF3FB] rounded-xl cursor-pointer disabled:opacity-50"
+                    >
+                      Save Extra Answer
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={publishing}
+                    onClick={handlePublish}
+                    className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-xl shadow-xs cursor-pointer transition-colors disabled:opacity-50 ${
+                      isPublished
+                        ? 'bg-[#101D35] hover:bg-[#1A2D4F]'
+                        : 'bg-emerald-600 hover:bg-emerald-700'
+                    }`}
+                  >
+                    <Globe className="w-4 h-4" />
+                    {publishing
+                      ? 'Publishing…'
+                      : isPublished
+                        ? 'Published ✓ (Unpublish)'
+                        : 'Publish Project'}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={sending || !composedAnswer.trim()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-xl shadow-xs disabled:opacity-45 cursor-pointer transition-colors"
+                >
+                  Next Question
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </form>
         </section>
 
@@ -770,6 +1274,47 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
             </div>
           </div>
 
+          {/* Generated TXT Requirement Document */}
+          <div
+            className={`studio-card p-5 space-y-3 bg-gradient-to-br from-[#FFFFFF] to-[#F4F7FD] ${
+              activeTab === 'chat' ? 'hidden lg:block' : activeTab === 'files' ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EEF3FB] text-[#315EAB] flex items-center justify-center">
+                <FileCode2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-display text-sm font-bold text-[#101D35]">
+                  Requirements Text (.TXT)
+                </h3>
+                <p className="text-[11px] text-[#64748B]">
+                  Instant export from Webora RAG data
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handlePreviewTxt}
+                disabled={loadingTxt}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#101D35] bg-white border border-[#E2E8F0] hover:border-[#315EAB] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <Eye className="w-3.5 h-3.5 text-[#315EAB]" />
+                Preview .TXT
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadTxt}
+                disabled={loadingTxt}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download .TXT
+              </button>
+            </div>
+          </div>
+
           {/* Generated PDFs */}
           <div
             className={`bg-white border border-[#E3E9F2] rounded-xl p-5 space-y-3 ${
@@ -878,6 +1423,117 @@ export const AiConsultantStudio: React.FC<AiConsultantStudioProps> = ({
           </div>
         </aside>
       </div>
+
+      {/* Interview History Modal */}
+      {showHistoryModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#101D35]/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Consultation Q&A History"
+        >
+          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden border border-[#E2E8F0] shadow-2xl">
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#FCFDFE]">
+              <div>
+                <h3 className="font-display text-sm font-bold text-[#101D35]">
+                  Consultation Q&A History
+                </h3>
+                <p className="text-[11px] text-[#64748B]">
+                  {conversation.length} total messages recorded in your project brief
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowHistoryModal(false)}
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#101D35] hover:bg-[#F4F6FA] cursor-pointer"
+                aria-label="Close history"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-[#FCFDFE]">
+              {conversation.map((msg) => {
+                const isUser = msg.role === 'user';
+                return (
+                  <div
+                    key={msg.id}
+                    className={`p-4 rounded-xl border ${
+                      isUser
+                        ? 'bg-[#101D35] text-white border-[#101D35] ml-8'
+                        : 'bg-white text-[#17243A] border-[#E2E8F0] mr-8'
+                    }`}
+                  >
+                    <p
+                      className={`text-[10px] font-semibold uppercase tracking-wider mb-1 ${
+                        isUser ? 'text-[#94A3B8]' : 'text-[#315EAB]'
+                      }`}
+                    >
+                      {isUser ? 'Your Answer' : msg.category || 'Webora AI Consultant'}
+                    </p>
+                    <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inline TXT Preview Modal */}
+      {previewTxtContent !== null && (
+        <div
+          className="fixed inset-0 z-50 bg-[#101D35]/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Project Requirement Document TXT Preview"
+        >
+          <div className="bg-white rounded-2xl w-full max-w-4xl h-[86vh] flex flex-col overflow-hidden border border-[#E2E8F0] shadow-2xl">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#FCFDFE]">
+              <div>
+                <p className="font-display text-sm font-bold text-[#101D35]">
+                  Project Requirement Document (.TXT)
+                </p>
+                <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
+                  {previewTxtContent.split('\n').length} lines · {previewTxtContent.length.toLocaleString()} chars · Webora RAG export
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(previewTxtContent).then(() => {
+                      setCopiedTxt(true);
+                      setTimeout(() => setCopiedTxt(false), 1800);
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#101D35] bg-white border border-[#E2E8F0] hover:border-[#315EAB] rounded-lg cursor-pointer"
+                >
+                  {copiedTxt ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedTxt ? 'Copied' : 'Copy Text'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadTxt}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download .TXT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewTxtContent(null)}
+                  className="px-3 py-1.5 text-xs font-semibold text-[#101D35] border border-[#E2E8F0] rounded-lg hover:bg-[#F4F6FA] cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <pre className="flex-1 overflow-auto p-6 bg-[#0F172A] text-[12px] font-mono text-[#E2E8F0] whitespace-pre-wrap leading-relaxed">
+              {previewTxtContent}
+            </pre>
+          </div>
+        </div>
+      )}
 
       {/* Inline PDF Preview Modal */}
       {previewPdfId && previewPdfUrl && (

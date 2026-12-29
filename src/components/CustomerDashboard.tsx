@@ -3,8 +3,10 @@ import {
   Bell,
   Briefcase,
   Check,
+  Download,
   FileText,
   FolderPlus,
+  Globe,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -24,6 +26,7 @@ import type { FreelancerProfile, PortfolioItem, ProjectRecord } from '../types.t
 type CustomerSection =
   | 'overview'
   | 'projects'
+  | 'published'
   | 'consultant'
   | 'applications'
   | 'messages'
@@ -197,6 +200,46 @@ export const CustomerDashboard: React.FC = () => {
     }
   };
 
+  const handleTogglePublishProject = async (project: ProjectRecord) => {
+    const nextStatus = project.status === 'published' ? 'draft' : 'published';
+    const res = await authFetch(`/api/projects/${project.id}/publish`, {
+      method: 'POST',
+      body: JSON.stringify({ status: nextStatus, visibility: 'public' }),
+    });
+    if (res.ok) {
+      await loadProjects();
+      setNotice(
+        nextStatus === 'published'
+          ? `"${project.title}" published! It is now visible in Published and the Freelancer Post Feed.`
+          : `"${project.title}" moved back to draft.`,
+      );
+    }
+  };
+
+  const handleDownloadProjectTxt = async (project: ProjectRecord) => {
+    try {
+      const res = await authFetch(`/api/projects/${project.id}/txt`);
+      if (!res.ok) throw new Error('Unable to download TXT file.');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const slug =
+        (project.title || 'project')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 48) || 'project';
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}-requirements.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError('Unable to download .TXT file.');
+    }
+  };
+
   const handleUpdateApplicationStatus = async (
     applicationId: number,
     status: 'shortlisted' | 'accepted' | 'rejected',
@@ -256,19 +299,21 @@ export const CustomerDashboard: React.FC = () => {
     }
   };
 
+  const publishedProjects = projects.filter((p) => p.status === 'published');
+  const publishedCount = publishedProjects.length;
+  const totalApplicants = projects.reduce((sum, p) => sum + (p.applicationCount ?? 0), 0);
+  const completedBriefs = projects.filter((p) => p.interviewComplete || p.latestPdf).length;
+
   const navItems: Array<{ id: CustomerSection; label: string; icon: React.ElementType; badge?: number }> = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'projects', label: 'My Projects', icon: Briefcase },
+    { id: 'published', label: 'Published', icon: Globe, badge: publishedCount },
     { id: 'consultant', label: 'AI Consultant', icon: FileText },
     { id: 'applications', label: 'Applications', icon: Users },
     { id: 'messages', label: 'Messages', icon: MessageSquare },
     { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifications },
     { id: 'settings', label: 'Profile & Settings', icon: Settings },
   ];
-
-  const publishedCount = projects.filter((p) => p.status === 'published').length;
-  const totalApplicants = projects.reduce((sum, p) => sum + (p.applicationCount ?? 0), 0);
-  const completedBriefs = projects.filter((p) => p.interviewComplete || p.latestPdf).length;
 
   return (
     <div className="min-h-screen bg-[#F5F7FB] flex">
@@ -355,7 +400,7 @@ export const CustomerDashboard: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-[#E3E9F2] px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 glass-bar border-b border-[#E2E8F0] px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -400,7 +445,7 @@ export const CustomerDashboard: React.FC = () => {
 
           {section === 'overview' && (
             <div className="space-y-6">
-              <div className="bg-white border border-[#E3E9F2] rounded-xl p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="studio-card p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#EEF3FB]/60">
                 <div>
                   <p className="text-xs font-semibold tracking-wide text-[#315EAB]">
                     Welcome back
@@ -409,8 +454,8 @@ export const CustomerDashboard: React.FC = () => {
                     {customerProfile?.fullName || user?.displayName || 'Project Owner'}
                   </h2>
                   <p className="mt-2 text-sm text-[#52627A] max-w-lg">
-                    Launch an AI discovery interview to build a complete Project Requirement
-                    Document PDF and connect with matched freelancers.
+                    Launch the Webora RAG AI Consultant to answer guided discovery questions and
+                    export a complete Project Requirement Document (.TXT and PDF) for freelancers.
                   </p>
                 </div>
                 <button
@@ -429,7 +474,7 @@ export const CustomerDashboard: React.FC = () => {
                   { label: 'Generated PDFs', value: completedBriefs },
                   { label: 'Proposals Received', value: totalApplicants },
                 ].map((stat) => (
-                  <div key={stat.label} className="bg-white border border-[#E3E9F2] rounded-xl p-5">
+                  <div key={stat.label} className="studio-card studio-card-hover p-5">
                     <p className="text-xs text-[#78869B]">{stat.label}</p>
                     <p className="mt-2 font-mono text-2xl font-semibold text-[#101D35] tabular-nums">
                       {stat.value}
@@ -518,7 +563,7 @@ export const CustomerDashboard: React.FC = () => {
                   {projects.map((p) => (
                     <article
                       key={p.id}
-                      className="bg-white border border-[#E3E9F2] rounded-xl p-6 flex flex-col justify-between gap-5"
+                      className="studio-card studio-card-hover p-6 flex flex-col justify-between gap-5"
                     >
                       <div>
                         <p className="text-xs text-[#78869B]">
@@ -546,7 +591,7 @@ export const CustomerDashboard: React.FC = () => {
                             }}
                             className="px-3.5 py-2 text-xs font-semibold text-white bg-[#101D35] rounded-lg hover:bg-[#1A2D4F] cursor-pointer"
                           >
-                            AI Consultant & PDF
+                            AI Consultant & .TXT / PDF
                           </button>
                           <button
                             type="button"
@@ -575,6 +620,98 @@ export const CustomerDashboard: React.FC = () => {
             </div>
           )}
 
+          {section === 'published' && (
+            <div className="space-y-4">
+              {publishedProjects.length === 0 ? (
+                <div className="studio-card p-12 text-center space-y-3">
+                  <Globe className="w-8 h-8 text-[#315EAB] mx-auto" />
+                  <h3 className="font-display text-lg font-bold text-[#101D35]">
+                    No published projects yet
+                  </h3>
+                  <p className="text-sm text-[#52627A] max-w-md mx-auto">
+                    Complete your AI Consultant interview and click Publish Project to showcase your website brief and .TXT file in the Freelancer Post Feed.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSection('projects')}
+                    className="mt-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#315EAB] rounded-lg cursor-pointer"
+                  >
+                    Go to My Projects
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {publishedProjects.map((p) => (
+                    <article
+                      key={p.id}
+                      className="studio-card studio-card-hover p-6 flex flex-col justify-between gap-5"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            Live in Freelancer Feed
+                          </span>
+                          <span className="text-xs text-[#78869B]">{p.websiteType}</span>
+                        </div>
+                        <h3 className="mt-1.5 font-display text-lg font-bold text-[#101D35]">
+                          {p.title}
+                        </h3>
+                        <p className="mt-2 text-sm text-[#52627A] line-clamp-2">
+                          {p.summary || 'Published website requirement document with .TXT file and customer details.'}
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#78869B] tabular-nums">
+                          <span>Budget: {p.budgetLabel}</span>
+                          <span>Timeline: {p.deliveryTimeline}</span>
+                          <span>{p.applicationCount ?? 0} proposals</span>
+                        </div>
+                      </div>
+                      <div className="pt-4 border-t border-[#E3E9F2] flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadProjectTxt(p)}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#315EAB] bg-[#EEF3FB] border border-[#315EAB]/20 hover:bg-[#315EAB] hover:text-white rounded-lg cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            .TXT File
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveProjectId(p.id);
+                              setSection('consultant');
+                            }}
+                            className="px-3 py-2 text-xs font-semibold text-white bg-[#101D35] rounded-lg hover:bg-[#1A2D4F] cursor-pointer"
+                          >
+                            Open Studio
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedAppProjectId(p.id);
+                              setSection('applications');
+                            }}
+                            className="px-3 py-2 text-xs font-semibold text-[#101D35] border border-[#E3E9F2] rounded-lg hover:bg-[#F5F7FB] cursor-pointer"
+                          >
+                            Applications
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePublishProject(p)}
+                          className="text-xs font-semibold text-[#64748B] hover:text-red-600 cursor-pointer"
+                        >
+                          Unpublish
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {section === 'consultant' && (
             <>
               {activeProjectId ? (
@@ -582,6 +719,10 @@ export const CustomerDashboard: React.FC = () => {
                   projectId={activeProjectId}
                   onBack={() => setSection('projects')}
                   onProjectUpdated={loadProjects}
+                  onPublished={async () => {
+                    await loadProjects();
+                    setSection('published');
+                  }}
                 />
               ) : (
                 <div className="bg-white border border-[#E3E9F2] rounded-xl p-10 text-center space-y-4">

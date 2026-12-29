@@ -1,7 +1,6 @@
 import type { Server as HttpServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
-import { adminAuth } from '../lib/firebase-admin.ts';
-import { syncFirebaseUser } from '../middleware/auth.ts';
+import { syncFirebaseUser, verifyAuthToken } from '../middleware/auth.ts';
 
 interface AuthenticatedSocket extends WebSocket {
   userId?: number;
@@ -41,7 +40,7 @@ export function setupWebSocketServer(server: HttpServer) {
       try {
         const payload = JSON.parse(data.toString()) as { type?: string; token?: string };
         if (payload.type === 'auth' && typeof payload.token === 'string') {
-          const decoded = await adminAuth.verifyIdToken(payload.token);
+          const decoded = await verifyAuthToken(payload.token);
           const dbUser = await syncFirebaseUser(decoded);
           ws.userId = dbUser.id;
           if (!clientsByUser.has(dbUser.id)) {

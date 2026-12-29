@@ -24,6 +24,38 @@ import {
   mergeBriefData,
   runConsultantTurn,
 } from '../ai-consultant.ts';
+import {
+  buildProjectRequirementTxt,
+  getWeboraRagStatus,
+  searchWeboraKnowledge,
+} from '../webora-rag.ts';
+import {
+  addLocalAttachment,
+  addLocalNotification,
+  addLocalPdf,
+  createLocalProject,
+  deleteLocalAttachment,
+  deleteLocalProject,
+  getLocalApplicationForUser,
+  getLocalCustomerProfile,
+  getLocalFreelancerProfile,
+  getLocalPdfById,
+  getLocalProject,
+  getLocalRequirements,
+  getLocalUserById,
+  isPostgresConfigured,
+  listLocalAllPublishedProjects,
+  listLocalAttachments,
+  listLocalPdfs,
+  listLocalProjectsForCustomer,
+  listLocalPublicProjects,
+  listLocalRecentProjectIds,
+  listLocalSavedProjectIds,
+  recordLocalRecentView,
+  toggleLocalSavedProject,
+  updateLocalProject,
+  upsertLocalRequirements,
+} from '../local-store.ts';
 import { calculateProjectMatch } from '../matching.ts';
 import { generateProjectRequirementPdf } from '../pdf-generator.ts';
 import { emitToUser } from '../ws.ts';
@@ -113,6 +145,10 @@ function deriveProjectMetaFromBrief(brief: ProjectBriefData, fallbackTitle: stri
 
 // Public landing page preview: returns REAL published projects only (never fake rows)
 projectsRouter.get('/public/projects', async (_req, res) => {
+  if (!isPostgresConfigured()) {
+    res.json(listLocalPublicProjects());
+    return;
+  }
   try {
     const rows = await db
       .select({
@@ -159,6 +195,10 @@ projectsRouter.get('/public/projects', async (_req, res) => {
 projectsRouter.get('/projects', requireAuth, async (req: AuthRequest, res) => {
   try {
     const user = req.dbUser!;
+    if (!isPostgresConfigured()) {
+      res.json({ projects: listLocalProjectsForCustomer(user.id) });
+      return;
+    }
     const rows = await db
       .select()
       .from(projects)
@@ -226,6 +266,16 @@ projectsRouter.post('/projects', requireAuth, async (req: AuthRequest, res) => {
     }
 
     const user = req.dbUser!;
+    if (!isPostgresConfigured()) {
+      const created = createLocalProject({
+        customerUserId: user.id,
+        title: parsed.data.title,
+        websiteType: parsed.data.websiteType,
+        businessCategory: parsed.data.businessCategory,
+      });
+      res.status(201).json({ project: created });
+      return;
+    }
     const [created] = await db
       .insert(projects)
       .values({
@@ -262,6 +312,80 @@ projectsRouter.get('/projects/:id', optionalAuth, async (req: AuthRequest, res) 
     const projectId = Number(req.params['id']);
     if (!Number.isInteger(projectId) || projectId <= 0) {
       res.status(400).json({ error: 'Invalid project ID.' });
+      return;
+    }
+
+    if (!isPostgresConfigured()) {
+      const project = getLocalProject(projectId);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const viewer = req.dbUser;
+      const isOwner = viewer?.id === project.customerUserId;
+      const isAdmin = viewer ? viewer.role === 'admin' || isAdminEmail(viewer.email) : false;
+      const isPublishedPublic = project.status === 'published' && project.visibility !== 'private';
+      if (!isOwner && !isAdmin && !isPublishedPublic) {
+        res.status(403).json({ error: 'You do not have permission to view this project.' });
+        return;
+      }
+      const requirements = getLocalRequirements(projectId);
+      const attachments = listLocalAttachments(projectId);
+      const pdfs = listLocalPdfs(projectId);
+      const ownerProfile = getLocalCustomerProfile(project.customerUserId);
+      const ownerUser = getLocalUserById(project.customerUserId);
+
+      let viewerApplication = null;
+      let isSaved = false;
+      let matchInfo = null;
+      let contactUnlocked = isOwner || isAdmin || (Boolean(viewer) && isPublishedPublic);
+
+      if (viewer && !isOwner) {
+        const appRow = getLocalApplicationForUser(projectId, viewer.id);
+        if (appRow) {
+          viewerApplication = appRow;
+          if (appRow.contactUnlocked || appRow.status === 'shortlisted' || appRow.status === 'accepted') {
+            contactUnlocked = true;
+          }
+        }
+        isSaved = listLocalSavedProjectIds(viewer.id).has(projectId);
+        const fProfile = getLocalFreelancerProfile(viewer.id);
+        if (fProfile) {
+          matchInfo = calculateProjectMatch(project, fProfile);
+        }
+        recordLocalRecentView(viewer.id, projectId);
+      }
+
+      res.json({
+        project,
+        requirements: isOwner || isAdmin
+          ? requirements ?? null
+          : requirements
+            ? {
+                data: requirements.data,
+                completedSections: requirements.completedSections,
+                updatedAt: requirements.updatedAt,
+              }
+            : null,
+        attachments: isOwner || isAdmin ? attachments : attachments.filter((a) => a.category !== 'document'),
+        pdfs,
+        customer: {
+          displayName: contactUnlocked
+            ? ownerProfile?.fullName || ownerUser?.displayName || 'Project Owner'
+            : ownerProfile?.companyName || 'Verified Client',
+          companyName: ownerProfile?.companyName || '',
+          industry: ownerProfile?.industry || project.businessCategory,
+          location: ownerProfile?.location || '',
+          contactUnlocked,
+          email: contactUnlocked ? ownerUser?.email || '' : null,
+          phone: contactUnlocked ? ownerProfile?.phone || '' : null,
+          websiteUrl: contactUnlocked ? ownerProfile?.websiteUrl || '' : null,
+        },
+        viewerApplication,
+        isSaved,
+        match: matchInfo,
+        isOwner,
+      });
       return;
     }
 
@@ -326,7 +450,8 @@ projectsRouter.get('/projects/:id', optionalAuth, async (req: AuthRequest, res) 
     let viewerApplication = null;
     let isSaved = false;
     let matchInfo = null;
-    let contactUnlocked = isOwner || isAdmin;
+    const isPublishedPublic = project.status === 'published' && project.visibility !== 'private';
+    let contactUnlocked = isOwner || isAdmin || (Boolean(viewer) && isPublishedPublic);
 
     if (viewer && !isOwner) {
       const [appRow] = await db
@@ -416,10 +541,199 @@ projectsRouter.get('/projects/:id', optionalAuth, async (req: AuthRequest, res) 
   }
 });
 
-// Start AI Consultant session (generates real opening message from Gemini)
+// Webora RAG AI model status & knowledge base summary
+projectsRouter.get('/webora/status', (_req, res) => {
+  res.json(getWeboraRagStatus());
+});
+
+// Query Webora RAG knowledge base directly for project suggestions
+projectsRouter.post('/projects/:id/webora/query', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const schema = z.object({
+      query: z.string().trim().min(1).max(500),
+      topK: z.number().int().min(1).max(20).optional().default(8),
+      datasets: z.array(z.string().trim().max(60)).optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please provide a search query.' });
+      return;
+    }
+    const results = searchWeboraKnowledge(parsed.data.query, {
+      topK: parsed.data.topK,
+      datasets: parsed.data.datasets,
+    });
+    res.json({ query: parsed.data.query, results, status: getWeboraRagStatus() });
+  } catch (error) {
+    console.error('POST /api/projects/:id/webora/query failed:', error);
+    res.status(500).json({ error: 'Unable to query Webora RAG knowledge base.' });
+  }
+});
+
+// Generate and download/preview structured .TXT Project Requirement Document
+projectsRouter.get('/projects/:id/txt', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const projectId = Number(req.params['id']);
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      res.status(400).json({ error: 'Invalid project ID.' });
+      return;
+    }
+
+    if (!isPostgresConfigured()) {
+      const project = getLocalProject(projectId);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const viewer = req.dbUser!;
+      const isOwner = viewer.id === project.customerUserId;
+      const isAdmin = viewer.role === 'admin' || isAdminEmail(viewer.email);
+      if (!isOwner && !isAdmin && (project.status !== 'published' || project.visibility === 'private')) {
+        res.status(403).json({ error: 'You do not have permission to download this document.' });
+        return;
+      }
+      const reqRow = getLocalRequirements(projectId);
+      const localAtts = listLocalAttachments(projectId);
+      const txtContent = buildProjectRequirementTxt({
+        projectId: project.id,
+        projectTitle: project.title,
+        websiteType: project.websiteType,
+        industry: project.businessCategory,
+        brief: reqRow?.data ?? {},
+        completedSections: reqRow?.completedSections ?? [],
+        conversation: reqRow?.aiConversation ?? [],
+        attachmentNames: localAtts.map((a) => `${a.fileName} (${a.category})`),
+        progressPercent: project.interviewProgress,
+      });
+      const slug =
+        (project.title || 'project')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 48) || 'project';
+      const fileName = `${slug}-requirements.txt`;
+      const isInline = req.query['inline'] === '1';
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        `${isInline ? 'inline' : 'attachment'}; filename="${fileName}"`,
+      );
+      res.send(txtContent);
+      return;
+    }
+
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .limit(1);
+
+    if (!project) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const viewer = req.dbUser!;
+    const isOwner = viewer.id === project.customerUserId;
+    const isAdmin = viewer.role === 'admin' || isAdminEmail(viewer.email);
+    if (!isOwner && !isAdmin && (project.status !== 'published' || project.visibility === 'private')) {
+      res.status(403).json({ error: 'You do not have permission to download this document.' });
+      return;
+    }
+
+    const [reqRow] = await db
+      .select()
+      .from(projectRequirements)
+      .where(eq(projectRequirements.projectId, projectId))
+      .limit(1);
+
+    const attachments = await db
+      .select({ fileName: projectAttachments.fileName, category: projectAttachments.category })
+      .from(projectAttachments)
+      .where(eq(projectAttachments.projectId, projectId));
+
+    const txtContent = buildProjectRequirementTxt({
+      projectId: project.id,
+      projectTitle: project.title,
+      websiteType: project.websiteType,
+      industry: project.businessCategory,
+      brief: reqRow?.data ?? {},
+      completedSections: reqRow?.completedSections ?? [],
+      conversation: reqRow?.aiConversation ?? [],
+      attachmentNames: attachments.map((a) => `${a.fileName} (${a.category})`),
+      progressPercent: project.interviewProgress,
+    });
+
+    const slug = (project.title || 'project')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'project';
+    const fileName = `${slug}-requirements.txt`;
+    const isInline = req.query['inline'] === '1';
+
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `${isInline ? 'inline' : 'attachment'}; filename="${fileName}"`,
+    );
+    res.send(txtContent);
+  } catch (error) {
+    console.error('GET /api/projects/:id/txt failed:', error);
+    res.status(500).json({ error: 'Unable to generate TXT requirement document.' });
+  }
+});
+
+// Start AI Consultant session (generates opening message from Webora RAG AI)
 projectsRouter.post('/projects/:id/consultant/start', requireAuth, async (req: AuthRequest, res) => {
   try {
     const projectId = Number(req.params['id']);
+    if (!isPostgresConfigured()) {
+      const project = getLocalProject(projectId);
+      if (!project || project.customerUserId !== req.dbUser!.id) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const reqRow = getLocalRequirements(projectId);
+      if (reqRow && reqRow.aiConversation.length > 0) {
+        res.json({
+          conversation: reqRow.aiConversation,
+          data: reqRow.data,
+          completedSections: reqRow.completedSections,
+          progress: project.interviewProgress,
+          weboraStatus: getWeboraRagStatus(),
+        });
+        return;
+      }
+      const opening = await generateOpeningConsultantGreeting(project.title, project.websiteType);
+      const assistantMsg: ChatMessageEntry = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: opening.reply,
+        timestamp: new Date().toISOString(),
+        category: opening.activeSection,
+        suggestedOptions: opening.suggestedOptions,
+        ragReferences: opening.ragReferences,
+      };
+      const nextData = mergeBriefData(reqRow?.data ?? {}, opening.briefUpdates);
+      const conversation = [assistantMsg];
+      upsertLocalRequirements(projectId, {
+        data: nextData,
+        aiConversation: conversation,
+        completedSections: opening.completedSections,
+      });
+      updateLocalProject(projectId, { interviewProgress: opening.progressPercent });
+      res.json({
+        conversation,
+        data: nextData,
+        completedSections: opening.completedSections,
+        progress: opening.progressPercent,
+        activeSection: opening.activeSection,
+        readyForConfirmation: false,
+        weboraStatus: getWeboraRagStatus(),
+      });
+      return;
+    }
     const [project] = await db
       .select()
       .from(projects)
@@ -455,6 +769,7 @@ projectsRouter.post('/projects/:id/consultant/start', requireAuth, async (req: A
       timestamp: new Date().toISOString(),
       category: opening.activeSection,
       suggestedOptions: opening.suggestedOptions,
+      ragReferences: opening.ragReferences,
     };
 
     const nextData = mergeBriefData(reqRow?.data ?? {}, opening.briefUpdates);
@@ -494,6 +809,7 @@ projectsRouter.post('/projects/:id/consultant/start', requireAuth, async (req: A
       progress: opening.progressPercent,
       activeSection: opening.activeSection,
       readyForConfirmation: false,
+      weboraStatus: getWeboraRagStatus(),
     });
   } catch (error) {
     console.error('POST /api/projects/:id/consultant/start failed:', error);
@@ -513,6 +829,92 @@ projectsRouter.post('/projects/:id/consultant/message', requireAuth, async (req:
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Please enter a message.' });
+      return;
+    }
+
+    if (!isPostgresConfigured()) {
+      const project = getLocalProject(projectId);
+      if (!project || project.customerUserId !== req.dbUser!.id) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const reqRow = getLocalRequirements(projectId);
+      const localAtts = listLocalAttachments(projectId);
+      const existingBrief = reqRow?.data ?? {};
+      const existingHistory = reqRow?.aiConversation ?? [];
+      const turn = await runConsultantTurn({
+        userMessage: parsed.data.message,
+        currentBrief: existingBrief,
+        history: existingHistory,
+        attachmentNames: localAtts.map((a) => `${a.fileName} (${a.category})`),
+      });
+      const userMsg: ChatMessageEntry = {
+        id: crypto.randomUUID(),
+        role: 'user',
+        content: parsed.data.message,
+        timestamp: new Date().toISOString(),
+      };
+      const assistantMsg: ChatMessageEntry = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: turn.reply,
+        timestamp: new Date().toISOString(),
+        category: turn.activeSection,
+        suggestedOptions: turn.suggestedOptions,
+        ragReferences: turn.ragReferences,
+      };
+      const mergedBrief = mergeBriefData(existingBrief, {
+        ...turn.briefUpdates,
+        openConflicts: turn.conflictsDetected.length > 0 ? turn.conflictsDetected : existingBrief.openConflicts,
+        recommendations:
+          turn.recommendations.length > 0
+            ? Array.from(new Set([...(existingBrief.recommendations ?? []), ...turn.recommendations]))
+            : existingBrief.recommendations,
+      });
+      const nextHistory = [...existingHistory, userMsg, assistantMsg];
+      const nextCompletedSections = Array.from(
+        new Set([...(reqRow?.completedSections ?? []), ...turn.completedSections]),
+      );
+      upsertLocalRequirements(projectId, {
+        data: mergedBrief,
+        aiConversation: nextHistory,
+        completedSections: nextCompletedSections,
+        previousInteractionId: turn.interactionId,
+      });
+      const meta = deriveProjectMetaFromBrief(mergedBrief, project.title);
+      const nextProgress = Math.max(project.interviewProgress, turn.progressPercent);
+      updateLocalProject(projectId, {
+        title: meta.title,
+        summary: meta.summary || project.summary,
+        businessCategory: meta.businessCategory ?? project.businessCategory,
+        websiteType: meta.websiteType ?? project.websiteType,
+        budgetMin: meta.budgetMin ?? project.budgetMin,
+        budgetMax: meta.budgetMax ?? project.budgetMax,
+        budgetLabel: meta.budgetLabel ?? project.budgetLabel,
+        deliveryTimeline: meta.deliveryTimeline ?? project.deliveryTimeline,
+        urgency: meta.urgency ?? project.urgency,
+        designAtmosphere: meta.designAtmosphere ?? project.designAtmosphere,
+        colorMode: meta.colorMode ?? project.colorMode,
+        primaryColor: meta.primaryColor ?? project.primaryColor,
+        secondaryColor: meta.secondaryColor ?? project.secondaryColor,
+        requiredSkills: meta.requiredSkills ?? project.requiredSkills,
+        preferredTechStack: meta.preferredTechStack ?? project.preferredTechStack,
+        interviewProgress: nextProgress,
+        interviewComplete: turn.readyForConfirmation || Boolean(mergedBrief.confirmedByCustomer),
+      });
+      res.json({
+        conversation: nextHistory,
+        data: mergedBrief,
+        completedSections: nextCompletedSections,
+        progress: nextProgress,
+        activeSection: turn.activeSection,
+        readyForConfirmation: turn.readyForConfirmation,
+        conflictsDetected: turn.conflictsDetected,
+        recommendations: turn.recommendations,
+        ragReferences: turn.ragReferences,
+        llmProvider: turn.llmProvider,
+        llmModel: turn.llmModel,
+      });
       return;
     }
 
@@ -562,6 +964,7 @@ projectsRouter.post('/projects/:id/consultant/message', requireAuth, async (req:
       timestamp: new Date().toISOString(),
       category: turn.activeSection,
       suggestedOptions: turn.suggestedOptions,
+      ragReferences: turn.ragReferences,
     };
 
     const mergedBrief = mergeBriefData(existingBrief, {
@@ -633,6 +1036,9 @@ projectsRouter.post('/projects/:id/consultant/message', requireAuth, async (req:
       readyForConfirmation: turn.readyForConfirmation,
       conflictsDetected: turn.conflictsDetected,
       recommendations: turn.recommendations,
+      ragReferences: turn.ragReferences,
+      llmProvider: turn.llmProvider,
+      llmModel: turn.llmModel,
     });
   } catch (error) {
     console.error('POST /api/projects/:id/consultant/message failed:', error);
@@ -646,6 +1052,47 @@ projectsRouter.post('/projects/:id/consultant/message', requireAuth, async (req:
 projectsRouter.put('/projects/:id/requirements', requireAuth, async (req: AuthRequest, res) => {
   try {
     const projectId = Number(req.params['id']);
+    if (!isPostgresConfigured()) {
+      const project = getLocalProject(projectId);
+      if (!project || project.customerUserId !== req.dbUser!.id) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const bodySchema = z.object({
+        data: z.record(z.string(), z.unknown()),
+        requiredSkills: z.array(z.string().trim().max(80)).max(25).optional(),
+        preferredTechStack: z.array(z.string().trim().max(80)).max(25).optional(),
+      });
+      const parsed = bodySchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Invalid project requirements payload.' });
+        return;
+      }
+      const reqRow = getLocalRequirements(projectId);
+      const updatedData = { ...(reqRow?.data ?? {}), ...(parsed.data.data as ProjectBriefData) };
+      upsertLocalRequirements(projectId, { data: updatedData });
+      const meta = deriveProjectMetaFromBrief(updatedData, project.title);
+      const updatedProject = updateLocalProject(projectId, {
+        title: meta.title,
+        summary: meta.summary || project.summary,
+        businessCategory: meta.businessCategory ?? project.businessCategory,
+        websiteType: meta.websiteType ?? project.websiteType,
+        budgetMin: meta.budgetMin ?? project.budgetMin,
+        budgetMax: meta.budgetMax ?? project.budgetMax,
+        budgetLabel: meta.budgetLabel ?? project.budgetLabel,
+        deliveryTimeline: meta.deliveryTimeline ?? project.deliveryTimeline,
+        urgency: meta.urgency ?? project.urgency,
+        designAtmosphere: meta.designAtmosphere ?? project.designAtmosphere,
+        colorMode: meta.colorMode ?? project.colorMode,
+        primaryColor: meta.primaryColor ?? project.primaryColor,
+        secondaryColor: meta.secondaryColor ?? project.secondaryColor,
+        requiredSkills: parsed.data.requiredSkills ?? meta.requiredSkills ?? project.requiredSkills,
+        preferredTechStack:
+          parsed.data.preferredTechStack ?? meta.preferredTechStack ?? project.preferredTechStack,
+      });
+      res.json({ project: updatedProject, data: updatedData });
+      return;
+    }
     const [project] = await db
       .select()
       .from(projects)
@@ -728,6 +1175,47 @@ projectsRouter.put('/projects/:id/requirements', requireAuth, async (req: AuthRe
 projectsRouter.post('/projects/:id/attachments', requireAuth, async (req: AuthRequest, res) => {
   try {
     const projectId = Number(req.params['id']);
+    if (!isPostgresConfigured()) {
+      const project = getLocalProject(projectId);
+      if (!project || project.customerUserId !== req.dbUser!.id) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const schema = z.object({
+        fileName: z.string().trim().min(1).max(200),
+        mimeType: z.string().trim(),
+        category: z.enum(['logo', 'reference', 'screenshot', 'document']).default('reference'),
+        dataUrl: z.string().min(10),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Please select a valid file.' });
+        return;
+      }
+      if (!ALLOWED_MIME_TYPES.has(parsed.data.mimeType)) {
+        res.status(400).json({ error: 'Only PNG, JPEG, WebP images and PDF files are supported.' });
+        return;
+      }
+      if (
+        parsed.data.dataUrl.length > MAX_ATTACHMENT_DATA_LEN ||
+        !parsed.data.dataUrl.startsWith(`data:${parsed.data.mimeType};base64,`)
+      ) {
+        res.status(400).json({ error: 'File must be under 4.5 MB and match its declared file type.' });
+        return;
+      }
+      const approxBytes = Math.round((parsed.data.dataUrl.split(',')[1]?.length ?? 0) * 0.75);
+      const attachment = addLocalAttachment({
+        projectId,
+        uploadedByUserId: req.dbUser!.id,
+        fileName: parsed.data.fileName,
+        mimeType: parsed.data.mimeType,
+        category: parsed.data.category,
+        sizeBytes: approxBytes,
+        dataUrl: parsed.data.dataUrl,
+      });
+      res.status(201).json({ attachment });
+      return;
+    }
     const [project] = await db
       .select()
       .from(projects)
@@ -786,6 +1274,15 @@ projectsRouter.delete('/projects/:id/attachments/:attachmentId', requireAuth, as
   try {
     const projectId = Number(req.params['id']);
     const attachmentId = Number(req.params['attachmentId']);
+    if (!isPostgresConfigured()) {
+      const ok = deleteLocalAttachment(attachmentId, projectId, req.dbUser!.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Attachment not found.' });
+        return;
+      }
+      res.json({ success: true });
+      return;
+    }
     const [deleted] = await db
       .delete(projectAttachments)
       .where(
@@ -807,10 +1304,62 @@ projectsRouter.delete('/projects/:id/attachments/:attachmentId', requireAuth, as
   }
 });
 
-// Generate real Project Requirement Document PDF and persist binary in PostgreSQL
+// Generate real Project Requirement Document PDF and persist binary
 projectsRouter.post('/projects/:id/pdf/generate', requireAuth, async (req: AuthRequest, res) => {
   try {
     const projectId = Number(req.params['id']);
+    if (!isPostgresConfigured()) {
+      const project = getLocalProject(projectId);
+      if (!project || project.customerUserId !== req.dbUser!.id) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const reqRow = getLocalRequirements(projectId);
+      const attachments = listLocalAttachments(projectId).map((a) => ({
+        fileName: a.fileName,
+        category: a.category,
+        mimeType: a.mimeType,
+        sizeBytes: a.sizeBytes,
+      }));
+      const custProfile = getLocalCustomerProfile(req.dbUser!.id);
+      const existingPdfs = listLocalPdfs(projectId);
+      const nextVersion = (existingPdfs[0]?.version ?? 0) + 1;
+      const { buffer, fileName } = await generateProjectRequirementPdf({
+        projectId,
+        version: nextVersion,
+        projectTitle: project.title,
+        websiteType: project.websiteType,
+        businessCategory: project.businessCategory,
+        budgetLabel: project.budgetLabel,
+        deliveryTimeline: project.deliveryTimeline,
+        urgency: project.urgency,
+        customerName: custProfile?.fullName || req.dbUser!.displayName || 'Project Owner',
+        customerCompany: custProfile?.companyName || '',
+        customerEmail: req.dbUser!.email,
+        customerPhone: custProfile?.phone || '',
+        customerLocation: custProfile?.location || '',
+        includeCustomerContact: false,
+        brief: reqRow?.data ?? {},
+        attachments,
+        requiredSkills: project.requiredSkills,
+        preferredTechStack: project.preferredTechStack,
+      });
+      const savedPdf = addLocalPdf({
+        projectId,
+        version: nextVersion,
+        fileName,
+        title: `PROJECT REQUIREMENT DOCUMENT — ${project.title}`,
+        summaryNote: String(req.body?.summaryNote ?? `Generated version ${nextVersion}`),
+        pdfBase64: buffer.toString('base64'),
+        sizeBytes: buffer.length,
+      });
+      updateLocalProject(projectId, {
+        interviewComplete: true,
+        interviewProgress: Math.max(project.interviewProgress, 100),
+      });
+      res.status(201).json({ pdf: savedPdf });
+      return;
+    }
     const [project] = await db
       .select()
       .from(projects)
@@ -920,6 +1469,36 @@ projectsRouter.get('/pdfs/:pdfId/download', optionalAuth, async (req: AuthReques
       return;
     }
 
+    if (!isPostgresConfigured()) {
+      const pdf = getLocalPdfById(pdfId);
+      if (!pdf) {
+        res.status(404).json({ error: 'PDF document not found.' });
+        return;
+      }
+      const project = getLocalProject(pdf.projectId);
+      if (!project) {
+        res.status(404).json({ error: 'Associated project not found.' });
+        return;
+      }
+      const viewer = req.dbUser;
+      const isOwner = viewer?.id === project.customerUserId;
+      const isAdmin = viewer ? viewer.role === 'admin' || isAdminEmail(viewer.email) : false;
+      if (!isOwner && !isAdmin && (project.status !== 'published' || project.visibility === 'private')) {
+        res.status(403).json({ error: 'You do not have permission to access this PDF.' });
+        return;
+      }
+      const buffer = Buffer.from(pdf.pdfBase64, 'base64');
+      const inline = req.query['inline'] === '1';
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader(
+        'Content-Disposition',
+        `${inline ? 'inline' : 'attachment'}; filename="${pdf.fileName.replace(/["\r\n]/g, '')}"`,
+      );
+      res.setHeader('Content-Length', buffer.length);
+      res.send(buffer);
+      return;
+    }
+
     const [pdf] = await db
       .select()
       .from(generatedPdfs)
@@ -978,6 +1557,34 @@ projectsRouter.post('/projects/:id/publish', requireAuth, async (req: AuthReques
       return;
     }
 
+    if (!isPostgresConfigured()) {
+      const existing = getLocalProject(projectId);
+      if (!existing || existing.customerUserId !== req.dbUser!.id) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const updated = updateLocalProject(projectId, {
+        status: parsed.data.status,
+        visibility: parsed.data.visibility ?? existing.visibility,
+        publishedAt:
+          parsed.data.status === 'published' && !existing.publishedAt
+            ? new Date().toISOString()
+            : existing.publishedAt,
+      });
+      if (updated && parsed.data.status === 'published' && existing.status !== 'published') {
+        const notif = addLocalNotification({
+          userId: req.dbUser!.id,
+          type: 'project_published',
+          title: 'Project published to marketplace',
+          body: `"${updated.title}" is now visible to matched freelancers.`,
+          linkPath: `/customer`,
+        });
+        emitToUser(req.dbUser!.id, 'notification:created', notif);
+      }
+      res.json({ project: updated });
+      return;
+    }
+
     const [existing] = await db
       .select()
       .from(projects)
@@ -1027,6 +1634,15 @@ projectsRouter.post('/projects/:id/publish', requireAuth, async (req: AuthReques
 projectsRouter.delete('/projects/:id', requireAuth, async (req: AuthRequest, res) => {
   try {
     const projectId = Number(req.params['id']);
+    if (!isPostgresConfigured()) {
+      const ok = deleteLocalProject(projectId, req.dbUser!.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      res.json({ ok: true });
+      return;
+    }
     const [deleted] = await db
       .delete(projects)
       .where(and(eq(projects.id, projectId), eq(projects.customerUserId, req.dbUser!.id)))
@@ -1056,6 +1672,124 @@ projectsRouter.get('/feed', requireAuth, requireRole(['freelancer', 'admin']), a
     const tab = String(req.query['tab'] ?? 'discover'); // discover | recommended | saved | recent
     const page = Math.max(1, Number(req.query['page'] ?? 1));
     const limit = Math.min(24, Math.max(1, Number(req.query['limit'] ?? 12)));
+
+    if (!isPostgresConfigured()) {
+      const fProfile = getLocalFreelancerProfile(user.id);
+      const rows = listLocalAllPublishedProjects();
+      const savedSet = listLocalSavedProjectIds(user.id);
+      const recentIds = listLocalRecentProjectIds(user.id);
+      const recentOrder = new Map(recentIds.map((id, idx) => [id, idx]));
+
+      let enriched = rows.map((project) => {
+        const match = fProfile
+          ? calculateProjectMatch(project, fProfile)
+          : {
+              score: 0,
+              breakdown: {
+                skillsScore: 0,
+                techScore: 0,
+                categoryScore: 0,
+                budgetScore: 0,
+                experienceScore: 0,
+                availabilityScore: 0,
+                matchedSkills: [],
+                matchedTech: [],
+                summary: 'Complete your freelancer profile to unlock match scores',
+              },
+            };
+        const cust = getLocalCustomerProfile(project.customerUserId);
+        const ownerUser = getLocalUserById(project.customerUserId);
+        const appRow = getLocalApplicationForUser(project.id, user.id);
+        const pdfs = listLocalPdfs(project.id);
+        const reqs = getLocalRequirements(project.id);
+        return {
+          id: project.id,
+          title: project.title,
+          summary: project.summary || reqs?.data?.businessPurpose || '',
+          businessCategory: project.businessCategory,
+          websiteType: project.websiteType,
+          status: project.status,
+          budgetMin: project.budgetMin,
+          budgetMax: project.budgetMax,
+          budgetLabel: project.budgetLabel,
+          deliveryTimeline: project.deliveryTimeline,
+          urgency: project.urgency,
+          preferredTechStack: project.preferredTechStack,
+          requiredSkills: project.requiredSkills,
+          designAtmosphere: project.designAtmosphere,
+          colorMode: project.colorMode,
+          primaryColor: project.primaryColor,
+          secondaryColor: project.secondaryColor,
+          publishedAt: project.publishedAt,
+          clientLabel: cust?.companyName || cust?.fullName || ownerUser?.displayName || 'Customer',
+          customerName: cust?.fullName || ownerUser?.displayName || 'Customer',
+          customerCompany: cust?.companyName || '',
+          customerEmail: ownerUser?.email || null,
+          customerPhone: cust?.phone || null,
+          customerLocation: cust?.location || '',
+          customerIndustry: cust?.industry || project.businessCategory,
+          customerWebsiteUrl: cust?.websiteUrl || null,
+          interviewProgress: project.interviewProgress,
+          hasTxtRequirements: true,
+          matchScore: match.score,
+          matchBreakdown: match.breakdown,
+          isSaved: savedSet.has(project.id),
+          applicationStatus: appRow?.status ?? null,
+          latestPdfId: pdfs[0]?.id ?? null,
+          recentRank: recentOrder.get(project.id) ?? 999999,
+        };
+      });
+
+      if (tab === 'saved') enriched = enriched.filter((p) => p.isSaved);
+      else if (tab === 'recent') enriched = enriched.filter((p) => p.recentRank < 999999).sort((a, b) => a.recentRank - b.recentRank);
+      else if (tab === 'recommended') enriched = enriched.filter((p) => p.matchScore >= 40 || !fProfile);
+
+      if (search) {
+        enriched = enriched.filter(
+          (p) =>
+            p.title.toLowerCase().includes(search) ||
+            p.summary.toLowerCase().includes(search) ||
+            p.businessCategory.toLowerCase().includes(search) ||
+            p.websiteType.toLowerCase().includes(search) ||
+            p.requiredSkills.some((s) => s.toLowerCase().includes(search)) ||
+            p.preferredTechStack.some((t) => t.toLowerCase().includes(search)),
+        );
+      }
+      if (category && category !== 'all') {
+        enriched = enriched.filter(
+          (p) =>
+            p.websiteType.toLowerCase().includes(category) ||
+            p.businessCategory.toLowerCase().includes(category),
+        );
+      }
+      if (techFilter && techFilter !== 'all') {
+        enriched = enriched.filter((p) => p.preferredTechStack.some((t) => t.toLowerCase().includes(techFilter)));
+      }
+      if (skillFilter && skillFilter !== 'all') {
+        enriched = enriched.filter((p) => p.requiredSkills.some((s) => s.toLowerCase().includes(skillFilter)));
+      }
+      if (minBudget !== null && Number.isFinite(minBudget)) {
+        enriched = enriched.filter((p) => (p.budgetMax ?? p.budgetMin ?? 0) >= minBudget);
+      }
+      if (maxBudget !== null && Number.isFinite(maxBudget)) {
+        enriched = enriched.filter((p) => (p.budgetMin ?? p.budgetMax ?? 0) <= maxBudget);
+      }
+      if (tab !== 'recent') {
+        if (sort === 'recommended') enriched.sort((a, b) => b.matchScore - a.matchScore);
+        else if (sort === 'newest') enriched.sort((a, b) => new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime());
+        else if (sort === 'budget_high') enriched.sort((a, b) => (b.budgetMax ?? b.budgetMin ?? 0) - (a.budgetMax ?? a.budgetMin ?? 0));
+      }
+      const total = enriched.length;
+      const offset = (page - 1) * limit;
+      res.json({
+        items: enriched.slice(offset, offset + limit),
+        total,
+        page,
+        hasMore: offset + limit < total,
+        hasFreelancerProfile: Boolean(fProfile?.onboardingCompleted),
+      });
+      return;
+    }
 
     const [fProfile] = await db
       .select()
@@ -1094,13 +1828,30 @@ projectsRouter.get('/feed', requireAuth, requireRole(['freelancer', 'admin']), a
         ? await db
             .select({
               userId: customerProfiles.userId,
+              fullName: customerProfiles.fullName,
               companyName: customerProfiles.companyName,
               industry: customerProfiles.industry,
+              phone: customerProfiles.phone,
+              location: customerProfiles.location,
+              websiteUrl: customerProfiles.websiteUrl,
             })
             .from(customerProfiles)
             .where(inArray(customerProfiles.userId, customerIds))
         : [];
     const custMap = new Map(custProfiles.map((c) => [c.userId, c]));
+
+    const custUsers =
+      customerIds.length > 0
+        ? await db
+            .select({
+              id: users.id,
+              email: users.email,
+              displayName: users.displayName,
+            })
+            .from(users)
+            .where(inArray(users.id, customerIds))
+        : [];
+    const custUserMap = new Map(custUsers.map((u) => [u.id, u]));
 
     const pdfCounts =
       rows.length > 0
@@ -1133,6 +1884,7 @@ projectsRouter.get('/feed', requireAuth, requireRole(['freelancer', 'admin']), a
             },
           };
       const cust = custMap.get(project.customerUserId);
+      const ownerUser = custUserMap.get(project.customerUserId);
       return {
         id: project.id,
         title: project.title,
@@ -1152,7 +1904,16 @@ projectsRouter.get('/feed', requireAuth, requireRole(['freelancer', 'admin']), a
         primaryColor: project.primaryColor,
         secondaryColor: project.secondaryColor,
         publishedAt: project.publishedAt,
-        clientLabel: cust?.companyName || 'Verified Client',
+        clientLabel: cust?.companyName || cust?.fullName || ownerUser?.displayName || 'Customer',
+        customerName: cust?.fullName || ownerUser?.displayName || 'Customer',
+        customerCompany: cust?.companyName || '',
+        customerEmail: ownerUser?.email || null,
+        customerPhone: cust?.phone || null,
+        customerLocation: cust?.location || '',
+        customerIndustry: cust?.industry || project.businessCategory,
+        customerWebsiteUrl: cust?.websiteUrl || null,
+        interviewProgress: project.interviewProgress,
+        hasTxtRequirements: true,
         matchScore: match.score,
         matchBreakdown: match.breakdown,
         isSaved: savedSet.has(project.id),
@@ -1242,6 +2003,11 @@ projectsRouter.post('/projects/:id/save', requireAuth, async (req: AuthRequest, 
   try {
     const projectId = Number(req.params['id']);
     const userId = req.dbUser!.id;
+    if (!isPostgresConfigured()) {
+      const saved = toggleLocalSavedProject(userId, projectId);
+      res.json({ saved });
+      return;
+    }
     const [existing] = await db
       .select()
       .from(savedProjects)

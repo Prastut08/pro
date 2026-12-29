@@ -1,18 +1,149 @@
+import crypto from 'crypto';
 import type { Request, Response, NextFunction } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { eq } from 'drizzle-orm';
 import { adminAuth } from '../lib/firebase-admin.ts';
+import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
 import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
+import { isPostgresConfigured, upsertLocalUser } from '../server/local-store.ts';
 
 export type DbUser = typeof users.$inferSelect;
 
+export interface VerifiedAuthIdentity {
+  uid: string;
+  email?: string;
+  name?: string;
+  picture?: string;
+  email_verified?: boolean;
+}
+
 export interface AuthRequest extends Request {
-  firebaseUser?: DecodedIdToken;
+  firebaseUser?: VerifiedAuthIdentity;
   dbUser?: DbUser;
 }
 
 const DEFAULT_ADMIN_EMAIL = 'draunzerkai1119@gmail.com';
+const LOCAL_TOKEN_PREFIX = 'local:';
+
+function getSessionSecret(): string {
+  return (
+    process.env['LOCAL_AUTH_SECRET'] ||
+    process.env['GROQ_API_KEY'] ||
+    process.env['VITE_FIREBASE_API_KEY'] ||
+    firebaseConfig.apiKey ||
+    'draftline-local-session-secret'
+  );
+}
+
+export function createLocalSessionToken(identity: {
+  uid: string;
+  email: string;
+  name: string;
+  email_verified?: boolean;
+}): string {
+  const payload = {
+    uid: identity.uid,
+    email: identity.email,
+    name: identity.name,
+    email_verified: identity.email_verified ?? true,
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 30,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(encoded)
+    .digest('hex');
+  return `${LOCAL_TOKEN_PREFIX}${encoded}.${sig}`;
+}
+
+function verifyLocalSessionToken(token: string): VerifiedAuthIdentity | null {
+  if (!token.startsWith(LOCAL_TOKEN_PREFIX)) return null;
+  const raw = token.slice(LOCAL_TOKEN_PREFIX.length);
+  const dot = raw.indexOf('.');
+  if (dot <= 0) return null;
+  const encoded = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(encoded)
+    .digest('hex');
+  if (sig.length !== expectedSig.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8')) as {
+      uid?: string;
+      email?: string;
+      name?: string;
+      email_verified?: boolean;
+      exp?: number;
+    };
+    if (!parsed.uid || !parsed.exp || parsed.exp < Date.now()) return null;
+    return {
+      uid: parsed.uid,
+      email: parsed.email ?? '',
+      name: parsed.name ?? '',
+      email_verified: Boolean(parsed.email_verified),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function verifyFirebaseTokenWithApiKey(token: string): Promise<VerifiedAuthIdentity | null> {
+  const apiKey = process.env['VITE_FIREBASE_API_KEY'] || firebaseConfig.apiKey;
+  if (!apiKey) return null;
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: token }),
+    },
+  );
+  if (!res.ok) return null;
+  const json = (await res.json()) as {
+    users?: Array<{
+      localId?: string;
+      email?: string;
+      displayName?: string;
+      photoUrl?: string;
+      emailVerified?: boolean;
+    }>;
+  };
+  const u = json.users?.[0];
+  if (!u?.localId) return null;
+  return {
+    uid: u.localId,
+    email: u.email ?? '',
+    name: u.displayName ?? '',
+    picture: u.photoUrl ?? '',
+    email_verified: Boolean(u.emailVerified),
+  };
+}
+
+export async function verifyAuthToken(token: string): Promise<VerifiedAuthIdentity> {
+  const local = verifyLocalSessionToken(token);
+  if (local) return local;
+
+  try {
+    const decoded: DecodedIdToken = await adminAuth.verifyIdToken(token);
+    return {
+      uid: decoded.uid,
+      email: decoded.email,
+      name: decoded.name,
+      picture: decoded.picture,
+      email_verified: decoded.email_verified,
+    };
+  } catch (adminErr) {
+    // Fallback to Firebase Auth REST API lookup using the configured Firebase API key
+    const restVerified = await verifyFirebaseTokenWithApiKey(token).catch(() => null);
+    if (restVerified) return restVerified;
+    throw adminErr;
+  }
+}
 
 export function isAdminEmail(email: string): boolean {
   const normalized = email.trim().toLowerCase();
@@ -24,12 +155,28 @@ export function isAdminEmail(email: string): boolean {
   return normalized === DEFAULT_ADMIN_EMAIL || configured.includes(normalized);
 }
 
-export async function syncFirebaseUser(decoded: DecodedIdToken): Promise<DbUser> {
+export async function syncFirebaseUser(decoded: VerifiedAuthIdentity): Promise<DbUser> {
   const email = decoded.email ?? '';
   const displayName = decoded.name ?? '';
   const photoUrl = decoded.picture ?? '';
   const emailVerified = Boolean(decoded.email_verified);
   const adminMatch = isAdminEmail(email);
+
+  if (!isPostgresConfigured()) {
+    const local = upsertLocalUser({
+      uid: decoded.uid,
+      email,
+      displayName,
+      photoUrl,
+      emailVerified,
+      isAdmin: adminMatch,
+    });
+    return {
+      ...local,
+      createdAt: new Date(local.createdAt),
+      updatedAt: new Date(local.updatedAt),
+    };
+  }
 
   try {
     const existing = await db.select().from(users).where(eq(users.uid, decoded.uid)).limit(1);
@@ -98,8 +245,22 @@ export const requireAuth = async (
     return;
   }
 
+  let decoded: VerifiedAuthIdentity;
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    decoded = await verifyAuthToken(token);
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : 'unknown';
+    console.error(`Token verification failed (${code}):`, error);
+    res.status(401).json({
+      error: `Invalid or expired session (${code}). Please sign in again.`,
+    });
+    return;
+  }
+
+  try {
     req.firebaseUser = decoded;
     const dbUser = await syncFirebaseUser(decoded);
     if (dbUser.status === 'suspended') {
@@ -109,8 +270,8 @@ export const requireAuth = async (
     req.dbUser = dbUser;
     next();
   } catch (error) {
-    console.error('Token verification failed:', error);
-    res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });
+    console.error('Account sync failed:', error);
+    res.status(500).json({ error: 'Unable to sync your account right now. Please try again.' });
   }
 };
 
@@ -130,7 +291,7 @@ export const optionalAuth = async (
     return;
   }
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    const decoded = await verifyAuthToken(token);
     req.firebaseUser = decoded;
     req.dbUser = await syncFirebaseUser(decoded);
   } catch {

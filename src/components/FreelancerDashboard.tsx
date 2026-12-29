@@ -3,13 +3,20 @@ import {
   Bell,
   Bookmark,
   Briefcase,
+  Building2,
   Check,
   Compass,
+  Copy,
   Download,
+  Eye,
+  FileCode2,
   Flag,
   LogOut,
+  Mail,
+  MapPin,
   Menu,
   MessageSquare,
+  Phone,
   Plus,
   Search,
   Trash2,
@@ -145,6 +152,12 @@ export const FreelancerDashboard: React.FC = () => {
 
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [previewTxt, setPreviewTxt] = useState<{
+    projectId: number;
+    title: string;
+    content: string;
+  } | null>(null);
+  const [copiedTxt, setCopiedTxt] = useState(false);
 
   useEffect(() => {
     if (!freelancerProfile) return;
@@ -299,6 +312,49 @@ export const FreelancerDashboard: React.FC = () => {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handlePreviewTxt = async (projectId: number, title: string) => {
+    setError(null);
+    try {
+      const res = await authFetch(`/api/projects/${projectId}/txt?inline=1`);
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({ error: 'Unable to load TXT file.' }));
+        throw new Error(j.error ?? 'Unable to load TXT file.');
+      }
+      const content = await res.text();
+      setPreviewTxt({ projectId, title, content });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to preview TXT document.');
+    }
+  };
+
+  const handleDownloadTxt = async (projectId: number, title: string) => {
+    setError(null);
+    try {
+      const res = await authFetch(`/api/projects/${projectId}/txt`);
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({ error: 'Unable to download TXT file.' }));
+        throw new Error(j.error ?? 'Unable to download TXT file.');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const slug =
+        (title || 'project')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 48) || 'project';
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}-requirements.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to download TXT document.');
+    }
   };
 
   const handleReportProject = async () => {
@@ -713,6 +769,42 @@ export const FreelancerDashboard: React.FC = () => {
                                 Stack: {project.preferredTechStack.slice(0, 3).join(' · ')}
                               </p>
                             )}
+
+                            {/* Customer Details Card */}
+                            <div className="mt-3 p-3 rounded-lg bg-[#F5F7FB] border border-[#E3E9F2] space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#101D35] truncate">
+                                  <User className="w-3.5 h-3.5 text-[#315EAB] shrink-0" />
+                                  {project.customerName || project.clientLabel}
+                                </span>
+                                {project.customerCompany && (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#64748B] truncate max-w-[110px]">
+                                    <Building2 className="w-3 h-3 shrink-0" />
+                                    {project.customerCompany}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[#52627A]">
+                                {project.customerEmail && (
+                                  <span className="inline-flex items-center gap-1 truncate max-w-full">
+                                    <Mail className="w-3 h-3 text-[#78869B] shrink-0" />
+                                    {project.customerEmail}
+                                  </span>
+                                )}
+                                {project.customerPhone && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <Phone className="w-3 h-3 text-[#78869B] shrink-0" />
+                                    {project.customerPhone}
+                                  </span>
+                                )}
+                                {project.customerLocation && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <MapPin className="w-3 h-3 text-[#78869B] shrink-0" />
+                                    {project.customerLocation}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
                           </div>
 
                           <div className="space-y-3 pt-4 border-t border-[#E3E9F2]">
@@ -721,6 +813,26 @@ export const FreelancerDashboard: React.FC = () => {
                                 {project.budgetLabel}
                               </span>
                               <span className="text-[#78869B]">{project.deliveryTimeline}</span>
+                            </div>
+
+                            {/* Direct TXT File Actions */}
+                            <div className="grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handlePreviewTxt(project.id, project.title)}
+                                className="inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-[#315EAB] bg-[#EEF3FB] hover:bg-[#315EAB] hover:text-white border border-[#315EAB]/20 rounded-lg transition-colors cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                View .TXT
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadTxt(project.id, project.title)}
+                                className="inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-[#101D35] bg-white hover:border-[#315EAB] border border-[#E3E9F2] rounded-lg transition-colors cursor-pointer"
+                              >
+                                <FileCode2 className="w-3.5 h-3.5 text-[#315EAB]" />
+                                Download .TXT
+                              </button>
                             </div>
 
                             <div className="grid grid-cols-2 gap-2">
@@ -1181,16 +1293,78 @@ export const FreelancerDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                {detail.customer.contactUnlocked && detail.customer.email && (
-                  <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                    Client contact unlocked: {detail.customer.displayName} · {detail.customer.email}
-                    {detail.customer.phone ? ` · ${detail.customer.phone}` : ''}
+                <div className="p-4 rounded-xl bg-[#F5F7FB] border border-[#E3E9F2] space-y-2 text-xs">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#315EAB]">
+                    Customer Details
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#17243A]">
+                    <p className="inline-flex items-center gap-1.5 font-semibold">
+                      <User className="w-3.5 h-3.5 text-[#315EAB]" />
+                      {detail.customer.displayName}
+                    </p>
+                    {detail.customer.companyName && (
+                      <p className="inline-flex items-center gap-1.5">
+                        <Building2 className="w-3.5 h-3.5 text-[#78869B]" />
+                        {detail.customer.companyName}
+                      </p>
+                    )}
+                    {detail.customer.email && (
+                      <p className="inline-flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-[#78869B]" />
+                        {detail.customer.email}
+                      </p>
+                    )}
+                    {detail.customer.phone && (
+                      <p className="inline-flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-[#78869B]" />
+                        {detail.customer.phone}
+                      </p>
+                    )}
+                    {detail.customer.location && (
+                      <p className="inline-flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#78869B]" />
+                        {detail.customer.location}
+                      </p>
+                    )}
                   </div>
-                )}
+                </div>
 
                 <p className="text-sm text-[#17243A] leading-relaxed">
                   {detail.requirements?.data.businessPurpose || detail.project.summary}
                 </p>
+
+                {/* TXT Requirement Document Box */}
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-[#315EAB]/20 bg-[#EEF3FB]/60">
+                  <div className="flex items-center gap-2.5">
+                    <FileCode2 className="w-5 h-5 text-[#315EAB]" />
+                    <div>
+                      <p className="text-xs font-bold text-[#101D35]">
+                        Requirements Text File (.TXT)
+                      </p>
+                      <p className="text-[11px] text-[#52627A]">
+                        Full structured brief & Webora RAG discovery answers
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handlePreviewTxt(detail.project.id, detail.project.title)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#101D35] bg-white border border-[#E3E9F2] hover:border-[#315EAB] rounded-lg cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-[#315EAB]" />
+                      Preview .TXT
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadTxt(detail.project.id, detail.project.title)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download .TXT
+                    </button>
+                  </div>
+                </div>
 
                 {detail.pdfs.length > 0 && (
                   <div className="flex items-center justify-between p-4 rounded-xl border border-[#E3E9F2] bg-[#F5F7FB]">
@@ -1290,6 +1464,66 @@ export const FreelancerDashboard: React.FC = () => {
                 )}
               </>
             )}
+          </div>
+        </div>
+      )}
+      {/* Inline TXT Preview Modal */}
+      {previewTxt && (
+        <div
+          className="fixed inset-0 z-[60] bg-[#101D35]/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Project Requirement Document TXT Preview"
+        >
+          <div className="bg-white rounded-2xl w-full max-w-4xl h-[86vh] flex flex-col overflow-hidden border border-[#E2E8F0] shadow-2xl">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#FCFDFE]">
+              <div>
+                <p className="font-display text-sm font-bold text-[#101D35]">
+                  {previewTxt.title} — Requirements (.TXT)
+                </p>
+                <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
+                  {previewTxt.content.split('\n').length} lines ·{' '}
+                  {previewTxt.content.length.toLocaleString()} chars
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(previewTxt.content).then(() => {
+                      setCopiedTxt(true);
+                      setTimeout(() => setCopiedTxt(false), 1800);
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#101D35] bg-white border border-[#E2E8F0] hover:border-[#315EAB] rounded-lg cursor-pointer"
+                >
+                  {copiedTxt ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  {copiedTxt ? 'Copied' : 'Copy Text'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadTxt(previewTxt.projectId, previewTxt.title)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#315EAB] hover:bg-[#254B8C] rounded-lg cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download .TXT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewTxt(null)}
+                  className="px-3 py-1.5 text-xs font-semibold text-[#101D35] border border-[#E2E8F0] rounded-lg hover:bg-[#F4F6FA] cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <pre className="flex-1 overflow-auto p-6 bg-[#0F172A] text-[12px] font-mono text-[#E2E8F0] whitespace-pre-wrap leading-relaxed">
+              {previewTxt.content}
+            </pre>
           </div>
         </div>
       )}

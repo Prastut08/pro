@@ -80,6 +80,12 @@ export interface ChatMessageEntry {
   timestamp: string;
   category?: string;
   suggestedOptions?: string[];
+  ragReferences?: Array<{
+    dataset: string;
+    category: string;
+    content: string;
+    score?: number;
+  }>;
 }
 
 export interface MatchBreakdown {

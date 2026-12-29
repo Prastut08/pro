@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import { auth, authFetch, logOut } from '../lib/firebase.ts';
+import { auth, authFetch, getLocalAuthToken, logOut } from '../lib/firebase.ts';
 import type {
   AppUser,
   CustomerProfile,
@@ -65,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const refreshNotifications = useCallback(async () => {
-    if (!auth.currentUser) {
+    if (!auth.currentUser && !getLocalAuthToken()) {
       setNotifications([]);
       return;
     }
@@ -81,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const refreshAccount = useCallback(async (): Promise<AppUser | null> => {
-    if (!auth.currentUser) {
+    if (!auth.currentUser && !getLocalAuthToken()) {
       setUser(null);
       setCustomerProfile(null);
       setFreelancerProfile(null);
@@ -114,7 +114,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
-      if (fbUser) {
+      if (fbUser || getLocalAuthToken()) {
         await refreshAccount();
       } else {
         setUser(null);
@@ -130,7 +130,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Authenticated WebSocket connection for real-time messaging & notifications
   useEffect(() => {
-    if (!firebaseUser) {
+    const activeTokenSource = firebaseUser || getLocalAuthToken();
+    if (!activeTokenSource) {
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
@@ -142,9 +143,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let reconnectTimer: number | null = null;
 
     const connect = async () => {
-      if (cancelled || !auth.currentUser) return;
+      const localTok = getLocalAuthToken();
+      if (cancelled || (!auth.currentUser && !localTok)) return;
       try {
-        const token = await auth.currentUser.getIdToken();
+        const token = auth.currentUser ? await auth.currentUser.getIdToken() : localTok!;
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
         wsRef.current = ws;

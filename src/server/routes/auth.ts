@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import crypto from 'crypto';
 import { eq, desc, and } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../../db/index.ts';
@@ -8,7 +9,25 @@ import {
   freelancerProfiles,
   users,
 } from '../../db/schema.ts';
-import { isAdminEmail, requireAuth, requireRole, type AuthRequest } from '../../middleware/auth.ts';
+import {
+  createLocalSessionToken,
+  isAdminEmail,
+  requireAuth,
+  requireRole,
+  syncFirebaseUser,
+  type AuthRequest,
+} from '../../middleware/auth.ts';
+import {
+  addLocalPortfolio,
+  deleteLocalPortfolio,
+  getLocalCustomerProfile,
+  getLocalFreelancerProfile,
+  isPostgresConfigured,
+  listLocalPortfolios,
+  updateLocalUserRole,
+  upsertLocalCustomerProfile,
+  upsertLocalFreelancerProfile,
+} from '../local-store.ts';
 
 export const authRouter = Router();
 
@@ -35,9 +54,94 @@ function isValidImageDataUrl(val: string): boolean {
   );
 }
 
+// Local instant session sign-in (works offline or when Firebase domain/provider is not configured yet)
+authRouter.post('/auth/local-login', async (req, res) => {
+  try {
+    const schema = z.object({
+      email: z.string().trim().email().max(160),
+      fullName: z.string().trim().min(1).max(120).optional(),
+      role: z.enum(['customer', 'freelancer']).default('customer'),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
+      return;
+    }
+
+    const email = parsed.data.email.toLowerCase();
+    const displayName = parsed.data.fullName?.trim() || email.split('@')[0] || 'User';
+    const uid = `local-${crypto.createHash('sha256').update(email).digest('hex').slice(0, 24)}`;
+
+    const dbUser = await syncFirebaseUser({
+      uid,
+      email,
+      name: displayName,
+      email_verified: true,
+    });
+
+    if (dbUser.role === 'unassigned') {
+      if (!isPostgresConfigured()) {
+        updateLocalUserRole(dbUser.id, parsed.data.role, displayName);
+      } else {
+        await db
+          .update(users)
+          .set({ role: parsed.data.role, displayName, updatedAt: new Date() })
+          .where(eq(users.id, dbUser.id));
+      }
+    }
+
+    const token = createLocalSessionToken({
+      uid,
+      email,
+      name: displayName,
+      email_verified: true,
+    });
+
+    res.json({
+      token,
+      user: {
+        id: dbUser.id,
+        uid: dbUser.uid,
+        email: dbUser.email,
+        displayName: dbUser.displayName || displayName,
+        photoUrl: dbUser.photoUrl,
+        role: dbUser.role === 'unassigned' ? parsed.data.role : dbUser.role,
+        isAdmin: dbUser.role === 'admin' || isAdminEmail(dbUser.email),
+        emailVerified: true,
+        status: dbUser.status,
+      },
+    });
+  } catch (error) {
+    console.error('POST /api/auth/local-login failed:', error);
+    res.status(500).json({ error: 'Unable to start local session.' });
+  }
+});
+
 authRouter.get('/me', requireAuth, async (req: AuthRequest, res) => {
   try {
     const user = req.dbUser!;
+    if (!isPostgresConfigured()) {
+      const customerProfile = getLocalCustomerProfile(user.id);
+      const freelancerProfile = getLocalFreelancerProfile(user.id);
+      const portfolios = listLocalPortfolios(user.id);
+      res.json({
+        user: {
+          id: user.id,
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          photoUrl: user.photoUrl,
+          role: user.role,
+          isAdmin: user.role === 'admin' || isAdminEmail(user.email),
+          emailVerified: user.emailVerified || Boolean(req.firebaseUser?.email_verified),
+          status: user.status,
+        },
+        customerProfile,
+        freelancerProfile,
+        portfolios,
+      });
+      return;
+    }
     const [customerProfile] = await db
       .select()
       .from(customerProfiles)
@@ -100,6 +204,28 @@ authRouter.post('/auth/select-role', requireAuth, async (req: AuthRequest, res) 
     }
 
     const nextDisplayName = fullName || user.displayName;
+    if (!isPostgresConfigured()) {
+      const updated = updateLocalUserRole(user.id, role, nextDisplayName);
+      if (!updated) {
+        res.status(404).json({ error: 'Account not found.' });
+        return;
+      }
+      res.json({
+        user: {
+          id: updated.id,
+          uid: updated.uid,
+          email: updated.email,
+          displayName: updated.displayName,
+          photoUrl: updated.photoUrl,
+          role: updated.role,
+          activeWorkspace: role,
+          isAdmin: updated.role === 'admin' || isAdminEmail(updated.email),
+          emailVerified: updated.emailVerified,
+          status: updated.status,
+        },
+      });
+      return;
+    }
     const [updated] = await db
       .update(users)
       .set({
@@ -174,6 +300,12 @@ authRouter.put('/profile/customer', requireAuth, async (req: AuthRequest, res) =
     const user = req.dbUser!;
     if (user.role === 'freelancer' && !isAdminEmail(user.email)) {
       res.status(403).json({ error: 'Freelancer accounts cannot modify a customer profile.' });
+      return;
+    }
+
+    if (!isPostgresConfigured()) {
+      const profile = upsertLocalCustomerProfile(user.id, parsed.data);
+      res.json({ profile });
       return;
     }
 
@@ -252,6 +384,12 @@ authRouter.put('/profile/freelancer', requireAuth, async (req: AuthRequest, res)
       return;
     }
 
+    if (!isPostgresConfigured()) {
+      const profile = upsertLocalFreelancerProfile(user.id, parsed.data);
+      res.json({ profile });
+      return;
+    }
+
     const [profile] = await db
       .insert(freelancerProfiles)
       .values({
@@ -313,6 +451,12 @@ authRouter.post(
         return;
       }
 
+      if (!isPostgresConfigured()) {
+        const item = addLocalPortfolio(req.dbUser!.id, parsed.data);
+        res.status(201).json({ item });
+        return;
+      }
+
       const [item] = await db
         .insert(freelancerPortfolios)
         .values({
@@ -338,6 +482,16 @@ authRouter.delete(
       const portfolioId = Number(req.params['id']);
       if (!Number.isInteger(portfolioId) || portfolioId <= 0) {
         res.status(400).json({ error: 'Invalid portfolio item ID.' });
+        return;
+      }
+
+      if (!isPostgresConfigured()) {
+        const ok = deleteLocalPortfolio(portfolioId, req.dbUser!.id);
+        if (!ok) {
+          res.status(404).json({ error: 'Portfolio item not found.' });
+          return;
+        }
+        res.json({ success: true });
         return;
       }
 
@@ -368,6 +522,17 @@ authRouter.get('/freelancers/:userId', requireAuth, async (req: AuthRequest, res
     const targetUserId = Number(req.params['userId']);
     if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
       res.status(400).json({ error: 'Invalid freelancer ID.' });
+      return;
+    }
+
+    if (!isPostgresConfigured()) {
+      const profile = getLocalFreelancerProfile(targetUserId);
+      if (!profile) {
+        res.status(404).json({ error: 'Freelancer profile not found.' });
+        return;
+      }
+      const portfolios = listLocalPortfolios(targetUserId);
+      res.json({ profile, portfolios });
       return;
     }
 

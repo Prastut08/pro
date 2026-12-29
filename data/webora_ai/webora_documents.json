@@ -1,0 +1,4587 @@
+[
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > name",
+        "content": "E-commerce Website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > description",
+        "content": "Online platform for selling products."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Single vendor store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Multi-vendor marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Subscription commerce"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Digital products store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Wholesale B2B store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Print-on-demand store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Dropshipping store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Fashion store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Electronics store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Grocery store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Beauty and cosmetics store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > subtypes",
+        "content": "Furniture store"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "What products will you sell?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Will you sell your own products or allow other sellers?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "How many products will you initially list?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Will products have different sizes, colours or variants?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Will you sell physical or digital products?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Do you need inventory management?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Do you need product reviews?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Should customers be able to create wishlists?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Do you need discount codes?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Do you need product recommendations?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Will you offer international shipping?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Do you need order tracking?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Do you need a return and refund system?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > questions",
+        "content": "Should customers be able to checkout as guests?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Homepage"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Shop"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Product listing"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Product details"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Shopping cart"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Checkout"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Wishlist"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "My orders"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Track order"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "About us"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Contact us"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "FAQs"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Privacy policy"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Terms and conditions"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "ecommerce > typical_pages",
+        "content": "Return policy"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > name",
+        "content": "Portfolio Website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > description",
+        "content": "Showcases an individual's or company's work."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Personal portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Developer portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Designer portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Photography portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Agency portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Architecture portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Artist portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Video production portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > subtypes",
+        "content": "Freelancer portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Whose portfolio will this represent?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "What type of work will you showcase?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "How many projects will you display?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Do you need image galleries?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Do you need video demonstrations?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Should visitors filter projects by category?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Do you need downloadable CVs?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Do you need testimonials?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Should clients be able to request quotations?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Do you need a blog?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Do you want to display client logos?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > questions",
+        "content": "Do you need a contact form?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "About"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "Portfolio"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "Project details"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "Services"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "Testimonials"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "Blog"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "portfolio > typical_pages",
+        "content": "Contact"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > name",
+        "content": "SaaS Platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > description",
+        "content": "Software delivered through a web application."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "CRM"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "Project management"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "HR management"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "Accounting software"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "AI platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "Analytics platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "Marketing automation"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "Inventory software"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "Booking management"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > subtypes",
+        "content": "Customer support software"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "What problem will your software solve?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Who are the primary users?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Will it be free, paid or freemium?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need monthly subscriptions?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need annual subscriptions?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Will there be different subscription plans?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need user roles?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do users need personalized dashboards?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need reports and analytics?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need API access?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need team collaboration?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need usage limits?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > questions",
+        "content": "Do you need trial accounts?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Features"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Pricing"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Documentation"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Login"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Registration"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "User dashboard"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Billing"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Settings"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "saas > typical_pages",
+        "content": "Support"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > name",
+        "content": "Booking Platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > description",
+        "content": "Allows customers to reserve services or appointments."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Doctor appointment"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Salon booking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Hotel booking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Restaurant reservation"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Event booking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Consultation booking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Sports facility booking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Vehicle rental"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Home service booking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > subtypes",
+        "content": "Class scheduling"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "What services can customers book?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Who controls availability?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Can customers select their own time slots?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Do you need multiple staff calendars?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Can users reschedule appointments?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Can users cancel appointments?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Is advance payment required?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Do you need cancellation fees?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Do you need automated reminders?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Do you need booking confirmation?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Should administrators approve reservations?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > questions",
+        "content": "Do you need recurring bookings?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Services"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Service details"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Availability calendar"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Booking form"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Payment"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Booking confirmation"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "My bookings"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "booking > typical_pages",
+        "content": "Contact"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > name",
+        "content": "Marketplace Platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > description",
+        "content": "Connects buyers and sellers or service providers."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Freelancer marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Product marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Rental marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Real estate marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Job marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Service marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Used goods marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > subtypes",
+        "content": "Local business marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Who are the buyers and sellers?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Can sellers register independently?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Do listings need administrator approval?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Do you need buyer-seller messaging?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Do you need ratings and reviews?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Will the platform charge commission?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Do you need seller verification?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Should users submit proposals?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Do you need dispute management?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Do you need escrow or milestone payments?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Should users save favourite listings?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > questions",
+        "content": "Do you need a reporting system?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Browse listings"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Listing details"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Seller profile"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Buyer dashboard"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Seller dashboard"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Messages"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Proposals"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Payments"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Reviews"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "marketplace > typical_pages",
+        "content": "Help centre"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > name",
+        "content": "Educational Platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > description",
+        "content": "Provides courses, educational resources and learning."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "LMS"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "Online academy"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "Coaching platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "School portal"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "University portal"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "Exam preparation"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "Language learning"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "Tutoring marketplace"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > subtypes",
+        "content": "Corporate training"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Who will provide the courses?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Will courses be free or paid?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need recorded video lessons?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need live classes?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need quizzes?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need assignments?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need certificates?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Should students track their progress?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need teacher dashboards?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Should students communicate with instructors?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need course subscriptions?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > questions",
+        "content": "Do you need downloadable study material?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Course catalogue"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Course details"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Student dashboard"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Instructor dashboard"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Lesson viewer"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Quiz"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Certificates"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Pricing"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "education > typical_pages",
+        "content": "Support"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > name",
+        "content": "Social Networking Website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > description",
+        "content": "A platform for users to connect and share content."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Professional networking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Community platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Photo sharing"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Video sharing"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Discussion forum"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Interest-based network"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Creator platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > subtypes",
+        "content": "Dating platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Can users create profiles?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Can users publish posts?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Do you need image and video uploads?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Can users follow each other?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Do you need likes and comments?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Do you need private messaging?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Do you need groups or communities?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Do you need content moderation?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Can users report inappropriate content?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Do you need notifications?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Do you need verification badges?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > questions",
+        "content": "Should users control profile privacy?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Home feed"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Explore"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "User profile"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Create post"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Messages"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Notifications"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Groups"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Settings"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "social_network > typical_pages",
+        "content": "Community guidelines"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > name",
+        "content": "Corporate Business Website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > description",
+        "content": "A website representing an established business."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "Company website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "Consulting agency"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "Manufacturing company"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "Financial services"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "IT services"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "Legal services"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "Marketing agency"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > subtypes",
+        "content": "Construction company"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "What services does your company provide?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "Do you need individual service pages?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "Do you need a careers section?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "Do you need lead generation forms?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "Do you need case studies?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "Do you need client testimonials?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "Do you need multiple language support?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > questions",
+        "content": "Do you need an investor relations section?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "About"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "Services"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "Industries"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "Case studies"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "Careers"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "Blog"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "corporate > typical_pages",
+        "content": "Contact"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > name",
+        "content": "Real Estate Website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > description",
+        "content": "A platform for property listings and enquiries."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > subtypes",
+        "content": "Property listing portal"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > subtypes",
+        "content": "Real estate agency"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > subtypes",
+        "content": "Rental platform"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > subtypes",
+        "content": "Commercial property"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > subtypes",
+        "content": "Property management"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > subtypes",
+        "content": "New project showcase"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Will you list residential or commercial properties?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Can agents upload their own listings?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Do you need location-based search?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Do you need price and area filters?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Do you need virtual tours?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Do you need site visit booking?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Do you need mortgage calculators?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > questions",
+        "content": "Do you need verified listings?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > typical_pages",
+        "content": "Property search"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > typical_pages",
+        "content": "Property details"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > typical_pages",
+        "content": "Agent profiles"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > typical_pages",
+        "content": "Saved properties"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > typical_pages",
+        "content": "Site visit booking"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "real_estate > typical_pages",
+        "content": "Contact"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > name",
+        "content": "Restaurant Website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > description",
+        "content": "A digital presence for restaurants and food businesses."
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > subtypes",
+        "content": "Restaurant website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > subtypes",
+        "content": "Cloud kitchen"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > subtypes",
+        "content": "Cafe website"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > subtypes",
+        "content": "Food ordering"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > subtypes",
+        "content": "Restaurant chain"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > subtypes",
+        "content": "Catering business"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you need a digital menu?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you offer online ordering?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you offer home delivery?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you need table reservations?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you need multiple restaurant locations?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you need food customization?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you need loyalty rewards?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you need scheduled orders?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > questions",
+        "content": "Do you need online payment?"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "Home"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "Menu"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "Food details"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "Order online"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "Reservation"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "Locations"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "About"
+    },
+    {
+        "dataset": "website_categories",
+        "category": "restaurant > typical_pages",
+        "content": "Contact"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "User registration and signup"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "User login and logout"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Email verification"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Phone number verification using OTP"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Forgot password and password reset"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "User profile management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Profile picture upload"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Change password"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Social login using Google"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "User account deletion"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Multiple user roles"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "Role-based permissions"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "User account suspension"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "user_management",
+        "content": "User activity history"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Secure authentication"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "JWT authentication"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Session-based authentication"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Two-factor authentication"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Google OAuth login"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Admin authentication"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Role-based access control"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Permission management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Protected routes"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "authentication_and_authorization",
+        "content": "Automatic session expiration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Global search"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Advanced search"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Search suggestions"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Category-based browsing"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Filters and sorting"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Pagination"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Breadcrumb navigation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Recently viewed items"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "navigation_and_search",
+        "content": "Related content suggestions"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Product catalogue"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Product categories"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Product detail pages"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Product variants such as size and colour"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Shopping cart"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Wishlist"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Guest checkout"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Online payment"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Cash on delivery"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Discount coupons"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Product reviews and ratings"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Order placement"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Order tracking"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Order cancellation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Return and refund management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Inventory management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Shipping management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Invoice generation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "ecommerce_features",
+        "content": "Product recommendations"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Service catalogue"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Appointment booking"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Date and time slot selection"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Real-time availability"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Staff availability management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Booking confirmation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Booking cancellation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Rescheduling appointments"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Automated reminders"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Online booking payments"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Recurring appointments"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Booking history"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "booking_and_appointment",
+        "content": "Admin booking management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Create and edit pages"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Blog publishing"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Rich text editor"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Image and video management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Document uploads"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Content categories and tags"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Draft and publish workflow"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Content scheduling"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Content version history"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Multi-language content"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "FAQ management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "content_management",
+        "content": "Testimonials management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Contact forms"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Email notifications"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "SMS notifications"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "WhatsApp notifications"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Push notifications"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Live chat"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Chatbot integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Customer support tickets"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Direct messaging"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Group messaging"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "communication_features",
+        "content": "Automated email responses"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Admin dashboard"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "User management dashboard"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Product management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Order management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Booking management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Content management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Payment monitoring"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Revenue reports"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "User activity monitoring"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Role and permission management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Website settings"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "admin_dashboard",
+        "content": "Export reports"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Razorpay integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Stripe integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "PayPal integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Subscription payments"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "One-time payments"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Recurring billing"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Payment history"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Payment status tracking"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Refund processing"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Invoice generation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Tax calculation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "payment_and_billing",
+        "content": "Multiple currency payments"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "User profiles"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Create posts"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Upload images and videos"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Like and comment"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Follow and unfollow users"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Direct messages"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Discussion groups"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Community forums"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Content reporting"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "User blocking"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Post sharing"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "social_and_community",
+        "content": "Activity feed"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Course catalogue"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Course enrollment"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Video lessons"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Live classes"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Quizzes and assessments"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Assignment submission"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Student dashboard"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Teacher dashboard"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Learning progress tracking"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Certificates"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Course completion tracking"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "education_and_learning",
+        "content": "Online payments for courses"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Website traffic analytics"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "User activity analytics"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Sales reports"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Revenue reports"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Conversion tracking"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Product performance reports"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Booking reports"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Downloadable reports"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Google Analytics integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "analytics_and_reporting",
+        "content": "Custom analytics dashboard"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Google Maps integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Business location display"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Multiple branch locations"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Location-based search"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Distance calculation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Nearby service discovery"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Store locator"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Address autocomplete"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "location_and_maps",
+        "content": "Delivery location selection"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "Image uploads"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "Video uploads"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "Document uploads"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "File type validation"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "File size restrictions"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "Cloud storage integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "Image compression"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "Media gallery"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "file_and_media_management",
+        "content": "Secure file downloads"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "AI-powered chatbot"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "AI recommendations"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Personalized user experience"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Recommendation engine"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Multi-vendor functionality"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Multi-language support"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Multi-currency support"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "API integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Third-party service integration"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Real-time updates"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Subscription management"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "advanced_features",
+        "content": "Automated workflows"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Responsive website design"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Lazy loading"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Image optimization"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Caching"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Database optimization"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Error logging"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Performance monitoring"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Automated backups"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "Scalable architecture"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "performance_and_reliability",
+        "content": "High traffic support"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "What features do you want on your website?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do users need to create accounts?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need an admin dashboard?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need online payments?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Should users be able to upload files?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need search and filtering?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need real-time notifications?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need booking or appointment functionality?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need an e-commerce shopping cart?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need subscriptions or recurring payments?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need reports and analytics?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Do you need AI-powered functionality?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Which features are essential for the first release?"
+    },
+    {
+        "dataset": "features_dataset",
+        "category": "questions",
+        "content": "Which features can be introduced later?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Minimal"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Modern"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Luxury"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Corporate"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Professional"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Creative"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Editorial"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Brutalist"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Glassmorphism"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Neumorphism"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Retro"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Vintage"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Playful"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Futuristic"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Elegant"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Industrial"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Organic"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "Dashboard-focused"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_styles",
+        "content": "E-commerce focused"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > blue",
+        "content": "#0F172A"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > blue",
+        "content": "#2563EB"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > blue",
+        "content": "#DBEAFE"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > navy",
+        "content": "#101C36"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > navy",
+        "content": "#244A76"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > navy",
+        "content": "#A7C7E7"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > royal_blue",
+        "content": "#172554"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > royal_blue",
+        "content": "#1D4ED8"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > royal_blue",
+        "content": "#93C5FD"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > cyan",
+        "content": "#164E63"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > cyan",
+        "content": "#0891B2"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > cyan",
+        "content": "#CFFAFE"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > purple",
+        "content": "#3B0764"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > purple",
+        "content": "#7C3AED"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > purple",
+        "content": "#DDD6FE"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > lavender",
+        "content": "#4C1D95"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > lavender",
+        "content": "#A78BFA"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > lavender",
+        "content": "#F5F3FF"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > green",
+        "content": "#14532D"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > green",
+        "content": "#16A34A"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > green",
+        "content": "#DCFCE7"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > emerald",
+        "content": "#064E3B"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > emerald",
+        "content": "#059669"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > emerald",
+        "content": "#D1FAE5"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > orange",
+        "content": "#7C2D12"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > orange",
+        "content": "#EA580C"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > orange",
+        "content": "#FFEDD5"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > red",
+        "content": "#7F1D1D"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > red",
+        "content": "#DC2626"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > red",
+        "content": "#FEE2E2"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > pink",
+        "content": "#831843"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > pink",
+        "content": "#DB2777"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > pink",
+        "content": "#FCE7F3"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > neutral",
+        "content": "#292524"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > neutral",
+        "content": "#78716C"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > neutral",
+        "content": "#FAFAF9"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > monochrome",
+        "content": "#111827"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > monochrome",
+        "content": "#6B7280"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > monochrome",
+        "content": "#F9FAFB"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > earthy",
+        "content": "#44403C"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > earthy",
+        "content": "#A16207"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > earthy",
+        "content": "#FEF3C7"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > dark_luxury",
+        "content": "#09090B"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > dark_luxury",
+        "content": "#C9A96E"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "colour_palettes > dark_luxury",
+        "content": "#E5E5E5"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "theme_options",
+        "content": "Light mode"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "theme_options",
+        "content": "Dark mode"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "theme_options",
+        "content": "Automatic system theme"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "theme_options",
+        "content": "Both light and dark modes"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Inter"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Roboto"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Poppins"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Manrope"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "DM Sans"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Montserrat"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Lato"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Playfair Display"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Merriweather"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Space Grotesk"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Plus Jakarta Sans"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Outfit"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "Source Sans 3"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "typography",
+        "content": "IBM Plex Sans"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Grid layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Masonry layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Card-based layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Full-width layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Split-screen layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Sidebar layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Dashboard layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Magazine layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Single-page layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "layout_options",
+        "content": "Multi-page layout"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "navigation_options",
+        "content": "Top navigation"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "navigation_options",
+        "content": "Sticky navigation"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "navigation_options",
+        "content": "Sidebar navigation"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "navigation_options",
+        "content": "Mega menu"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "navigation_options",
+        "content": "Bottom navigation"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "navigation_options",
+        "content": "Hamburger menu"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "navigation_options",
+        "content": "Breadcrumb navigation"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "No animation"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "Subtle hover animations"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "Scroll animations"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "Page transitions"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "Micro-interactions"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "Parallax effects"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "Loading animations"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "animation_options",
+        "content": "Animated backgrounds"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Do you prefer minimal, modern, luxury or creative design?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Do you have an existing brand colour palette?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Would you prefer light mode, dark mode or both?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Which fonts do you prefer?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Should the website use rounded or sharp components?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Do you prefer card-based layouts or open layouts?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Do you want animations?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Should navigation be sticky?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Do you have reference websites?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Do you have an existing logo?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Should the design prioritize desktop or mobile?"
+    },
+    {
+        "dataset": "design_dataset",
+        "category": "design_questions",
+        "content": "Do you need accessibility-focused contrast?"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Healthcare"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Education"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "E-commerce and retail"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Food and restaurant"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Real estate"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Travel and tourism"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Finance and banking"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Agriculture"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Technology and IT"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Manufacturing"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Construction"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Fashion and beauty"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Entertainment and media"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Fitness and wellness"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Professional services"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Automotive"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Logistics and transportation"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Hospitality"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Non-profit organizations"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industries",
+        "content": "Legal services"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > healthcare",
+        "content": "Doctor profiles"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > healthcare",
+        "content": "Appointment booking"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > healthcare",
+        "content": "Patient registration"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > healthcare",
+        "content": "Prescription management"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > healthcare",
+        "content": "Medical records access"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > healthcare",
+        "content": "Doctor availability"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > education",
+        "content": "Course management"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > education",
+        "content": "Student registration"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > education",
+        "content": "Online classes"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > education",
+        "content": "Learning materials"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > education",
+        "content": "Assessments"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > education",
+        "content": "Progress tracking"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > agriculture",
+        "content": "Farmer registration"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > agriculture",
+        "content": "Crop information"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > agriculture",
+        "content": "Market prices"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > agriculture",
+        "content": "Weather updates"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > agriculture",
+        "content": "Agricultural product marketplace"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > agriculture",
+        "content": "Farmer advisory services"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > real_estate",
+        "content": "Property listings"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > real_estate",
+        "content": "Property search"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > real_estate",
+        "content": "Location filters"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > real_estate",
+        "content": "Agent profiles"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > real_estate",
+        "content": "Property inquiry forms"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > real_estate",
+        "content": "Site visit booking"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > restaurant",
+        "content": "Digital menu"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > restaurant",
+        "content": "Online food ordering"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > restaurant",
+        "content": "Table reservations"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > restaurant",
+        "content": "Delivery management"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > restaurant",
+        "content": "Payment integration"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > restaurant",
+        "content": "Customer reviews"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > finance",
+        "content": "Customer accounts"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > finance",
+        "content": "Financial dashboards"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > finance",
+        "content": "Transaction history"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > finance",
+        "content": "Secure authentication"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > finance",
+        "content": "Reports"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "industry_requirements > finance",
+        "content": "Payment integration"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "questions",
+        "content": "Which industry does your business belong to?"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "questions",
+        "content": "What products or services does your business provide?"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "questions",
+        "content": "Who are your target customers?"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "questions",
+        "content": "Do you have industry-specific requirements?"
+    },
+    {
+        "dataset": "industry_dataset",
+        "category": "questions",
+        "content": "Does your industry require special privacy or compliance controls?"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "payment_gateways",
+        "content": "Razorpay"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "payment_gateways",
+        "content": "Stripe"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "payment_gateways",
+        "content": "PayPal"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "payment_gateways",
+        "content": "Cashfree"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "payment_gateways",
+        "content": "PayU"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "payment_gateways",
+        "content": "PhonePe Payment Gateway"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "authentication",
+        "content": "Google OAuth"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "authentication",
+        "content": "Apple Sign-In"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "authentication",
+        "content": "Facebook Login"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "authentication",
+        "content": "Microsoft Login"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "authentication",
+        "content": "Email and password"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "authentication",
+        "content": "Phone OTP"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "maps",
+        "content": "Google Maps"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "maps",
+        "content": "Mapbox"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "maps",
+        "content": "OpenStreetMap"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "communication",
+        "content": "SendGrid"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "communication",
+        "content": "Resend"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "communication",
+        "content": "Amazon SES"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "communication",
+        "content": "Twilio"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "communication",
+        "content": "WhatsApp Business Platform"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "analytics",
+        "content": "Google Analytics 4"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "analytics",
+        "content": "Google Tag Manager"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "analytics",
+        "content": "Microsoft Clarity"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "analytics",
+        "content": "PostHog"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "analytics",
+        "content": "Mixpanel"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "storage",
+        "content": "Supabase Storage"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "storage",
+        "content": "Amazon S3"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "storage",
+        "content": "Cloudinary"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "storage",
+        "content": "Firebase Storage"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "crm",
+        "content": "HubSpot"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "crm",
+        "content": "Salesforce"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "crm",
+        "content": "Zoho CRM"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "crm",
+        "content": "Pipedrive"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "scheduling",
+        "content": "Google Calendar"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "scheduling",
+        "content": "Calendly"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "scheduling",
+        "content": "Microsoft Outlook Calendar"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "automation",
+        "content": "Zapier"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "automation",
+        "content": "Make"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "automation",
+        "content": "n8n"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "ai_services",
+        "content": "Groq API"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "ai_services",
+        "content": "OpenAI API"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "ai_services",
+        "content": "Anthropic API"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "ai_services",
+        "content": "Google Gemini API"
+    },
+    {
+        "dataset": "integrations_dataset",
+        "category": "ai_services",
+        "content": "Hugging Face"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "HTML, CSS and JavaScript"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "React"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "Next.js"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "Vue.js"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "Nuxt"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "Angular"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "Svelte"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "frontend",
+        "content": "SvelteKit"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Node.js"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Express.js"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "NestJS"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Python FastAPI"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Django"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Flask"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Laravel"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Spring Boot"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "backend",
+        "content": "Ruby on Rails"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "databases",
+        "content": "PostgreSQL"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "databases",
+        "content": "MySQL"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "databases",
+        "content": "MongoDB"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "databases",
+        "content": "Supabase"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "databases",
+        "content": "Firebase Firestore"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "databases",
+        "content": "Redis"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "databases",
+        "content": "SQLite"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "Vercel"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "Netlify"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "AWS"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "Google Cloud"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "Microsoft Azure"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "Railway"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "Render"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "hosting",
+        "content": "Cloudflare"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "cms",
+        "content": "WordPress"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "cms",
+        "content": "Strapi"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "cms",
+        "content": "Sanity"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "cms",
+        "content": "Contentful"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "cms",
+        "content": "Directus"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "cms",
+        "content": "No CMS"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "deployment",
+        "content": "Continuous deployment"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "deployment",
+        "content": "Manual deployment"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "deployment",
+        "content": "Staging environment"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "deployment",
+        "content": "Production environment"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "deployment",
+        "content": "Automated testing"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "deployment",
+        "content": "Git-based deployment"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you have a preferred frontend framework?"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you already have a backend?"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you have an existing database?"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you already own a domain?"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you have a hosting provider?"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you need a content management system?"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you need separate staging and production environments?"
+    },
+    {
+        "dataset": "technical_dataset",
+        "category": "questions",
+        "content": "Do you have an existing codebase?"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Homepage copy"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "About us"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Service descriptions"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Product descriptions"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "FAQs"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Testimonials"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Blog articles"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Terms and conditions"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Privacy policy"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "text_content",
+        "content": "Refund policy"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Company logo"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Product photographs"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Hero banners"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Team photographs"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Portfolio images"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Illustrations"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Icons"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "visual_content",
+        "content": "Infographics"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "video_content",
+        "content": "Promotional videos"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "video_content",
+        "content": "Product demonstrations"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "video_content",
+        "content": "Tutorials"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "video_content",
+        "content": "Customer testimonials"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "video_content",
+        "content": "Background videos"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "video_content",
+        "content": "Training videos"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "content_questions",
+        "content": "Do you already have website content?"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "content_questions",
+        "content": "Who will write the website text?"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "content_questions",
+        "content": "Do you have professional photographs?"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "content_questions",
+        "content": "Do you need help creating product descriptions?"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "content_questions",
+        "content": "Will you publish blogs?"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "content_questions",
+        "content": "Do you need multiple languages?"
+    },
+    {
+        "dataset": "content_dataset",
+        "category": "content_questions",
+        "content": "Who will update content after launch?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Page titles"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Meta descriptions"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "SEO-friendly URLs"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "XML sitemap"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Robots.txt"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Canonical URLs"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Structured data"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Open Graph metadata"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Image alt text"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Internal linking"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Redirect management"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Core Web Vitals"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Search Console integration"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "seo",
+        "content": "Analytics integration"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "HTTPS"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Secure authentication"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Role-based access control"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Input validation"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Output encoding"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Rate limiting"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "CSRF protection where applicable"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Secure session handling"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "File upload validation"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Data encryption"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Database backups"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Audit logging"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Access monitoring"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "security",
+        "content": "Privacy controls"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Do you need search engine optimization?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Which pages should appear in search engines?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Do you need multilingual SEO?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Will users upload documents or images?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Do you collect personal information?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Do you need different access permissions?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Do you need automated backups?"
+    },
+    {
+        "dataset": "seo_security_dataset",
+        "category": "questions",
+        "content": "Are there industry-specific privacy requirements?"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "currency",
+        "content": "INR"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "Below ₹10,000"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "₹10,000–₹25,000"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "₹25,000–₹50,000"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "₹50,000–₹1,00,000"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "₹1,00,000–₹3,00,000"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "₹3,00,000–₹5,00,000"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "Above ₹5,00,000"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "budget_ranges",
+        "content": "Not decided"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "timeline_options",
+        "content": "Within one week"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "timeline_options",
+        "content": "2–4 weeks"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "timeline_options",
+        "content": "1–2 months"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "timeline_options",
+        "content": "2–3 months"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "timeline_options",
+        "content": "3–6 months"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "timeline_options",
+        "content": "More than six months"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "timeline_options",
+        "content": "Flexible"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "priority_options",
+        "content": "Launch as soon as possible"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "priority_options",
+        "content": "Quality over speed"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "priority_options",
+        "content": "Minimum viable product first"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "priority_options",
+        "content": "Complete platform in one release"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "priority_options",
+        "content": "Phased development"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "maintenance_options",
+        "content": "No ongoing maintenance"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "maintenance_options",
+        "content": "Basic bug fixes"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "maintenance_options",
+        "content": "Monthly maintenance"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "maintenance_options",
+        "content": "Content updates"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "maintenance_options",
+        "content": "Security updates"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "maintenance_options",
+        "content": "Performance monitoring"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "maintenance_options",
+        "content": "Feature enhancements"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "questions",
+        "content": "What is your approximate project budget?"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "questions",
+        "content": "When do you want the website launched?"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "questions",
+        "content": "Which features are absolutely essential?"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "questions",
+        "content": "Which features can be added later?"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "questions",
+        "content": "Would you prefer phased development?"
+    },
+    {
+        "dataset": "commercial_dataset",
+        "category": "questions",
+        "content": "Do you need ongoing maintenance?"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Support additional user roles"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Multiple business locations"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Multi-vendor expansion"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "International customers"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Multi-currency support"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Multi-language support"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "API integrations"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Mobile application in future"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Advanced analytics"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "AI-powered recommendations"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Subscription expansion"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "scalability",
+        "content": "Increased traffic capacity"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Keyboard navigation"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Screen-reader compatibility"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Accessible form labels"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Colour contrast"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Alternative text for images"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Visible focus indicators"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Reduced motion preferences"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Responsive text sizing"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "accessibility",
+        "content": "Accessible error messages"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "questions",
+        "content": "How many users do you expect initially?"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "questions",
+        "content": "Do you expect significant growth?"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "questions",
+        "content": "Will you expand into other countries?"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "questions",
+        "content": "Do you plan to launch a mobile app later?"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "questions",
+        "content": "Do you need multiple languages?"
+    },
+    {
+        "dataset": "future_dataset",
+        "category": "questions",
+        "content": "Do you have accessibility requirements?"
+    }
+]

@@ -124,6 +124,12 @@ export interface ChatMessageEntry {
   timestamp: string;
   category?: string;
   suggestedOptions?: string[];
+  ragReferences?: Array<{
+    dataset: string;
+    category: string;
+    content: string;
+    score?: number;
+  }>;
 }
 
 export interface GeneratedPdfMeta {
@@ -198,6 +204,15 @@ export interface FeedProject {
   secondaryColor: string;
   publishedAt: string | null;
   clientLabel: string;
+  customerName?: string;
+  customerCompany?: string;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
+  customerLocation?: string;
+  customerIndustry?: string;
+  customerWebsiteUrl?: string | null;
+  interviewProgress?: number;
+  hasTxtRequirements?: boolean;
   matchScore: number;
   matchBreakdown: MatchBreakdown;
   isSaved: boolean;

@@ -1,0 +1,7 @@
+{
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_dimension": 384,
+    "total_documents": 917,
+    "llm_provider": "Groq",
+    "llm_model": "openai/gpt-oss-20b"
+}

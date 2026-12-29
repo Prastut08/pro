@@ -7,10 +7,10 @@ import {
   Upload,
 } from 'lucide-react';
 import {
-  auth,
   authFetch,
   resendVerificationEmail,
   resetPassword,
+  setLocalAuthToken,
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
@@ -49,6 +49,10 @@ function formatFirebaseError(err: unknown): string {
   if (code === 'auth/weak-password') return 'Please choose a password with at least 6 characters.';
   if (code === 'auth/operation-not-allowed') {
     return 'Email/password sign-in is not yet enabled in Firebase Auth Console. Please use Google Sign-In below or enable Email/Password in Firebase.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return `Domain "${host}" is not authorized in Firebase Authentication yet. Open Firebase Console → Authentication → Settings → Authorized domains and add "${host}" (or open the app at http://localhost:3000).`;
   }
   if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
   return err instanceof Error ? err.message : 'Authentication failed. Please try again.';
@@ -144,6 +148,35 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
       await handleAssignRoleAndProceed(cred.user.displayName ?? undefined);
     } catch (err) {
       setError(formatFirebaseError(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleLocalQuickLogin = async () => {
+    setError(null);
+    setNotice(null);
+    setSubmitting(true);
+    try {
+      const fallbackEmail =
+        email.trim() || (isCustomer ? 'customer@draftline.local' : 'freelancer@draftline.local');
+      const fallbackName =
+        fullName.trim() || (isCustomer ? 'Customer Owner' : 'Freelancer Developer');
+      const res = await fetch('/api/auth/local-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: fallbackEmail,
+          fullName: fallbackName,
+          role,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? 'Local sign-in failed.');
+      setLocalAuthToken(json.token);
+      await refreshAccount();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in locally.');
     } finally {
       setSubmitting(false);
     }
@@ -286,7 +319,7 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
   };
 
   const isCustomer = role === 'customer';
-  const showOnboarding = Boolean(user && firebaseUser);
+  const showOnboarding = Boolean(user);
 
   // If authenticated with conflicting non-admin role, show clean switch message
   if (user && !user.isAdmin && user.role !== 'unassigned' && user.role !== role) {
@@ -522,6 +555,17 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
                         : 'Send Reset Link'}
                   {!submitting && <ArrowRight className="w-4 h-4" />}
                 </button>
+
+                {mode !== 'forgot' && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleLocalQuickLogin}
+                    className="w-full py-2.5 px-4 rounded-lg border border-[#315EAB]/30 bg-[#EEF3FB] hover:bg-[#315EAB] hover:text-white text-[#315EAB] text-xs font-semibold transition-colors disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    Instant Local Sign-In (Works Without Firebase Domain Setup)
+                  </button>
+                )}
               </form>
 
               <div className="mt-6 text-center text-xs text-[#78869B]">
@@ -587,7 +631,7 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
                 </button>
               </div>
 
-              {!firebaseUser?.emailVerified && (
+              {firebaseUser && !firebaseUser.emailVerified && (
                 <div className="mb-6 p-3.5 rounded-lg bg-[#F5F7FB] border border-[#E3E9F2] flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2 text-[#17243A]">
                     <Mail className="w-4 h-4 text-[#315EAB]" />
@@ -604,10 +648,12 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
                 </div>
               )}
 
-              {firebaseUser?.emailVerified && (
+              {(!firebaseUser || firebaseUser.emailVerified) && (
                 <div className="mb-6 flex items-center gap-2 text-xs text-emerald-700">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Verified account: {user?.email}</span>
+                  <span>
+                    {firebaseUser ? 'Verified account' : 'Local session active'}: {user?.email}
+                  </span>
                 </div>
               )}
 
