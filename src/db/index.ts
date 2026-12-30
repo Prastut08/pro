@@ -66,6 +66,16 @@ export function getPool(): Pool {
   return poolInstance;
 }
 
+/**
+ * Verifies actual PostgreSQL connectivity by executing `SELECT 1`.
+ * Never logs connection strings or credentials.
+ */
+export async function verifyDatabaseConnection(): Promise<boolean> {
+  if (!isPostgresConfigured()) return false;
+  await getPool().query('SELECT 1');
+  return true;
+}
+
 // Lazily constructed so the app can boot with the JSON fallback when no DB is
 // configured. All production code paths guard with `isPostgresConfigured()`.
 export const db = new Proxy({} as ReturnType<typeof drizzle>, {

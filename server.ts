@@ -9,6 +9,7 @@ import { projectsRouter } from './src/server/routes/projects.ts';
 import { marketplaceRouter } from './src/server/routes/marketplace.ts';
 import { setupWebSocketServer } from './src/server/ws.ts';
 import { isPostgresConfigured } from './src/server/local-store.ts';
+import { verifyDatabaseConnection } from './src/db/index.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -73,9 +74,32 @@ async function startServer() {
     });
   }
 
+  const allowLocalFallbackInProd = process.env['ALLOW_LOCAL_STORE_IN_PRODUCTION'] === 'true';
+  let postgresConnected = false;
+
+  if (isPostgresConfigured()) {
+    try {
+      postgresConnected = await verifyDatabaseConnection();
+    } catch (error) {
+      console.error(
+        'PostgreSQL connectivity check failed:',
+        error instanceof Error ? error.message : error,
+      );
+      if (isProd) {
+        console.error('FATAL: PostgreSQL is required in production. Refusing to start.');
+        process.exit(1);
+      }
+    }
+  } else if (isProd && !allowLocalFallbackInProd) {
+    console.error(
+      'FATAL: No PostgreSQL connection configured (DATABASE_URL or SQL_*). Refusing to fall back to local JSON storage in production.',
+    );
+    process.exit(1);
+  }
+
   server.listen(port, '0.0.0.0', () => {
     console.log(
-      `BriefReady server listening on 0.0.0.0:${port} (${isProd ? 'production' : 'development'}, postgres=${isPostgresConfigured()})`,
+      `BriefReady server listening on 0.0.0.0:${port} (${isProd ? 'production' : 'development'}, postgres=${postgresConnected})`,
     );
   });
 
