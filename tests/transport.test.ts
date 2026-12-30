@@ -47,6 +47,7 @@ describe('Production server transport (JSON fallback, no DB)', () => {
     process.env['NODE_ENV'] = 'production';
     process.env['PORT'] = String(port);
     process.env['LOCAL_AUTH_SECRET'] = 'test-secret';
+    process.env['ALLOW_LOCAL_STORE_IN_PRODUCTION'] = 'true';
     delete process.env['SQL_HOST'];
     delete process.env['DATABASE_URL'];
     const tsxCli = path.resolve(ROOT, 'node_modules', 'tsx', 'dist', 'cli.mjs');
@@ -177,5 +178,23 @@ describe('Production server transport (JSON fallback, no DB)', () => {
       body: JSON.stringify({ role: 'customer' }),
     });
     expect(badTokenRes.status).toBe(401);
+  });
+
+  it('fails clearly in production when PostgreSQL is missing and local fallback is not allowed', async () => {
+    const tsxCli = path.resolve(ROOT, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+    const cleanEnv: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'production', PORT: '0' };
+    delete cleanEnv['DATABASE_URL'];
+    delete cleanEnv['SQL_HOST'];
+    delete cleanEnv['ALLOW_LOCAL_STORE_IN_PRODUCTION'];
+
+    const exitCode = await new Promise<number | null>((resolve) => {
+      const child = spawn(process.execPath, [tsxCli, 'server.ts'], {
+        cwd: ROOT,
+        env: cleanEnv,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      child.once('exit', (code) => resolve(code));
+    });
+    expect(exitCode).toBe(1);
   });
 });
