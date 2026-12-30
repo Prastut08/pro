@@ -179,28 +179,9 @@ export async function syncFirebaseUser(decoded: VerifiedAuthIdentity): Promise<D
   }
 
   try {
-    const existing = await db.select().from(users).where(eq(users.uid, decoded.uid)).limit(1);
-    if (existing.length > 0) {
-      const current = existing[0];
-      const nextRole =
-        current.role === 'unassigned' && adminMatch
-          ? 'admin'
-          : current.role;
-      const updated = await db
-        .update(users)
-        .set({
-          email: email || current.email,
-          displayName: current.displayName || displayName,
-          photoUrl: current.photoUrl || photoUrl,
-          emailVerified: emailVerified || current.emailVerified,
-          role: nextRole,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, current.id))
-        .returning();
-      return updated[0];
-    }
-
+    // Atomic upsert keyed on the stable Firebase UID. Using a single INSERT ...
+    // ON CONFLICT keeps the Firebase UID -> one DB user mapping consistent and
+    // avoids a read-then-write race that could duplicate rows.
     const inserted = await db
       .insert(users)
       .values({
@@ -215,15 +196,24 @@ export async function syncFirebaseUser(decoded: VerifiedAuthIdentity): Promise<D
       .onConflictDoUpdate({
         target: users.uid,
         set: {
-          email: email || '',
+          // Only refresh non-authoritative identity fields on re-sync. The
+          // role is deliberately NOT touched here so an unassigned user keeps
+          // whatever role was chosen (and a chosen role is never reset).
+          email: email || undefined,
           emailVerified,
+          displayName: displayName || undefined,
+          photoUrl: photoUrl || undefined,
           updatedAt: new Date(),
         },
       })
       .returning();
     return inserted[0];
   } catch (error) {
-    console.error('Failed to sync authenticated user:', error);
+    console.error('Failed to sync authenticated user:', {
+      message: error instanceof Error ? error.message : String(error),
+      uid: decoded.uid,
+      // Never log credentials or tokens.
+    });
     throw new Error('Unable to verify account state. Please try again.', { cause: error });
   }
 }
