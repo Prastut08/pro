@@ -32,7 +32,7 @@ function getSessionSecret(): string {
     process.env['GROQ_API_KEY'] ||
     process.env['VITE_FIREBASE_API_KEY'] ||
     firebaseConfig.apiKey ||
-    'draftline-local-session-secret'
+    'briefready-local-session-secret'
   );
 }
 

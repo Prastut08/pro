@@ -104,7 +104,7 @@ export const LandingPage: React.FC = () => {
             }}
             className="font-display text-lg font-bold tracking-tight text-[#101D35] whitespace-nowrap shrink-0"
           >
-            Draftline
+            BriefReady
           </a>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#78869B]">
@@ -180,7 +180,7 @@ export const LandingPage: React.FC = () => {
                   src="/src/assets/images/hero_studio_collab_1798476499132.jpg"
                   alt="Modern architectural product studio with laptop and printed website blueprints"
                   className="w-full h-full object-cover"
-                  fallbackLabel="Draftline Digital Studio"
+                  fallbackLabel="BriefReady Digital Studio"
                 />
               </div>
             </div>
@@ -292,7 +292,7 @@ export const LandingPage: React.FC = () => {
         <section id="how-it-works" className="max-w-[1200px] mx-auto px-6 py-20">
           <div className="max-w-2xl mb-14">
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#101D35]">
-              How Draftline connects ideas to execution
+              How BriefReady connects ideas to execution
             </h2>
             <p className="mt-3 text-base text-[#52627A]">
               No vague one-line briefs. Every project starts with structured discovery before a single
@@ -348,7 +348,7 @@ export const LandingPage: React.FC = () => {
                   An AI consultant that thinks like a technical director
                 </h2>
                 <p className="mt-4 text-sm md:text-base text-[#CBD5E1] leading-relaxed">
-                  Instead of presenting an empty form, Draftline conducts an adaptive conversation —
+                  Instead of presenting an empty form, BriefReady conducts an adaptive conversation —
                   translating business goals into developer-ready scope, flagging budget or timeline
                   conflicts, and allowing you to edit any answer before exporting your PDF.
                 </p>
@@ -438,7 +438,7 @@ export const LandingPage: React.FC = () => {
                   Live Project Briefs
                 </h2>
                 <p className="mt-2 text-sm text-[#52627A]">
-                  Real published specifications created through the Draftline AI Project Consultant.
+                  Real published specifications created through the BriefReady AI Project Consultant.
                 </p>
               </div>
               <button
@@ -514,13 +514,13 @@ export const LandingPage: React.FC = () => {
                 <div className="flex items-center gap-4 mb-5">
                   <SmartImage
                     src="/src/assets/images/founder_portrait_1798476500776.jpg"
-                    alt="Draftline design lead portrait"
+                    alt="BriefReady design lead portrait"
                     className="w-12 h-12 rounded-full object-cover object-top"
                     fallbackLabel="DL"
                   />
                   <div>
                     <p className="font-display text-sm font-bold text-[#101D35]">Nadia Verma</p>
-                    <p className="text-xs text-[#78869B]">Product Architecture · Draftline</p>
+                    <p className="text-xs text-[#78869B]">Product Architecture · BriefReady</p>
                   </div>
                 </div>
                 <blockquote className="text-sm leading-relaxed text-[#17243A]">
@@ -600,7 +600,7 @@ export const LandingPage: React.FC = () => {
       <footer className="border-t border-[#E3E9F2] bg-white">
         <div className="max-w-[1200px] mx-auto px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <p className="font-display text-base font-bold text-[#101D35]">Draftline</p>
+            <p className="font-display text-base font-bold text-[#101D35]">BriefReady</p>
             <p className="mt-1 text-xs text-[#78869B]">
               Structured website discovery and vetted developer matchmaking.
             </p>
@@ -627,7 +627,7 @@ export const LandingPage: React.FC = () => {
             >
               Admin Console
             </button>
-            <span>© {new Date().getFullYear()} Draftline</span>
+            <span>© {new Date().getFullYear()} BriefReady</span>
           </div>
         </div>
       </footer>

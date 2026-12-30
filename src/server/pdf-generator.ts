@@ -50,7 +50,7 @@ export async function generateProjectRequirementPdf(payload: PdfGenerationPayloa
       bufferPages: true,
       info: {
         Title: `PROJECT REQUIREMENT DOCUMENT — ${payload.projectTitle}`,
-        Author: 'Draftline',
+        Author: 'BriefReady',
         Subject: `Website Project Specification (v${payload.version})`,
       },
     });
@@ -140,7 +140,7 @@ export async function generateProjectRequirementPdf(payload: PdfGenerationPayloa
     doc.rect(0, 0, doc.page.width, 198).fill(COLORS.navy);
     doc.rect(0, 198, doc.page.width, 5).fill(COLORS.royal);
 
-    doc.font('Helvetica-Bold').fontSize(11).fillColor('#CBD5E1').text('DRAFTLINE', left, 48, {
+    doc.font('Helvetica-Bold').fontSize(11).fillColor('#CBD5E1').text('BRIEFREADY', left, 48, {
       characterSpacing: 2.2,
     });
     doc.font('Helvetica').fontSize(9).fillColor('#94A3B8').text(
@@ -220,7 +220,7 @@ export async function generateProjectRequirementPdf(payload: PdfGenerationPayloa
 
     // Subtle bottom disclaimer on cover
     doc.font('Helvetica').fontSize(8.5).fillColor(COLORS.muted).text(
-      'Prepared through Draftline structured discovery. This specification serves as the shared scope reference between client and developer.',
+      'Prepared through BriefReady structured discovery. This specification serves as the shared scope reference between client and developer.',
       left,
       doc.page.height - 96,
       { width: pageWidth, align: 'center' },
@@ -369,7 +369,7 @@ export async function generateProjectRequirementPdf(payload: PdfGenerationPayloa
         .font('Helvetica')
         .fontSize(8)
         .fillColor(COLORS.muted)
-        .text('DRAFTLINE  ·  PROJECT REQUIREMENT DOCUMENT', left, 28, {
+        .text('BRIEFREADY  ·  PROJECT REQUIREMENT DOCUMENT', left, 28, {
           width: pageWidth / 2,
           align: 'left',
         })

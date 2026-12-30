@@ -46,7 +46,7 @@ async function startServer() {
   }
 
   server.listen(port, '0.0.0.0', () => {
-    console.log(`Draftline server listening on http://0.0.0.0:${port}`);
+    console.log(`BriefReady server listening on http://0.0.0.0:${port}`);
   });
 }
 

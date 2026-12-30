@@ -29,7 +29,7 @@ export const auth = getAuth(app);
 export const googleAuthProvider = new GoogleAuthProvider();
 
 export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
-const LOCAL_TOKEN_KEY = 'draftline_local_auth_token';
+const LOCAL_TOKEN_KEY = 'briefready_local_auth_token';
 
 export function getLocalAuthToken(): string | null {
   try {

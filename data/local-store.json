@@ -1,16 +1,16 @@
 {
   "nextIds": {
-    "user": 7,
-    "customerProfile": 4,
+    "user": 8,
+    "customerProfile": 5,
     "freelancerProfile": 4,
     "portfolio": 1,
-    "project": 9,
+    "project": 10,
     "attachment": 1,
     "pdf": 3,
-    "application": 1,
-    "conversation": 1,
-    "message": 1,
-    "notification": 1,
+    "application": 2,
+    "conversation": 2,
+    "message": 2,
+    "notification": 2,
     "report": 1,
     "category": 26
   },
@@ -49,7 +49,7 @@
       "emailVerified": true,
       "status": "active",
       "createdAt": "2026-12-29T10:26:37.473Z",
-      "updatedAt": "2026-12-29T18:35:43.566Z"
+      "updatedAt": "2026-12-30T12:11:20.062Z"
     },
     {
       "id": 4,
@@ -85,7 +85,19 @@
       "emailVerified": true,
       "status": "active",
       "createdAt": "2026-12-29T18:36:49.029Z",
-      "updatedAt": "2026-12-29T18:37:01.677Z"
+      "updatedAt": "2026-12-30T12:10:36.739Z"
+    },
+    {
+      "id": 7,
+      "uid": "local-8e05e2de1ccaa7fa6524bd70",
+      "email": "customer@draftline.local",
+      "displayName": "Customer Owner",
+      "photoUrl": "",
+      "role": "customer",
+      "emailVerified": true,
+      "status": "active",
+      "createdAt": "2026-12-30T11:57:07.411Z",
+      "updatedAt": "2026-12-30T11:57:07.426Z"
     }
   ],
   "customerProfiles": [
@@ -113,7 +125,7 @@
       "location": "",
       "bio": "",
       "onboardingCompleted": true,
-      "updatedAt": "2026-12-29T18:27:05.011Z"
+      "updatedAt": "2026-12-30T12:11:03.283Z"
     },
     {
       "id": 3,
@@ -127,6 +139,19 @@
       "bio": "",
       "onboardingCompleted": true,
       "updatedAt": "2026-12-29T18:26:23.897Z"
+    },
+    {
+      "id": 4,
+      "userId": 7,
+      "fullName": "Customer Owner",
+      "companyName": "",
+      "industry": "",
+      "phone": "",
+      "websiteUrl": "",
+      "location": "",
+      "bio": "",
+      "onboardingCompleted": false,
+      "updatedAt": "2026-12-30T11:57:07.415Z"
     }
   ],
   "freelancerProfiles": [
@@ -430,6 +455,34 @@
       "publishedAt": "2026-12-29T18:26:23.908Z",
       "createdAt": "2026-12-29T18:26:23.902Z",
       "updatedAt": "2026-12-29T18:26:23.908Z"
+    },
+    {
+      "id": 9,
+      "customerUserId": 3,
+      "title": "wertyui",
+      "summary": "",
+      "businessCategory": "[user selection]",
+      "websiteType": "Blog & Content",
+      "status": "published",
+      "visibility": "public",
+      "budgetMin": null,
+      "budgetMax": null,
+      "budgetLabel": "TBD",
+      "deliveryTimeline": "TBD",
+      "urgency": "standard",
+      "preferredTechStack": [],
+      "requiredSkills": [
+        "Blog & Content"
+      ],
+      "designAtmosphere": "",
+      "colorMode": "light",
+      "primaryColor": "#101D35",
+      "secondaryColor": "#315EAB",
+      "interviewProgress": 25,
+      "interviewComplete": false,
+      "publishedAt": "2026-12-30T12:09:08.933Z",
+      "createdAt": "2026-12-30T12:08:28.335Z",
+      "updatedAt": "2026-12-30T12:09:08.933Z"
     }
   ],
   "requirements": {
@@ -4717,6 +4770,164 @@
       "completedSections": [],
       "previousInteractionId": null,
       "updatedAt": "2026-12-29T18:26:23.902Z"
+    },
+    "9": {
+      "projectId": 9,
+      "data": {
+        "projectName": "wertyui",
+        "websiteType": "Blog & Content",
+        "industry": "[user selection]"
+      },
+      "aiConversation": [
+        {
+          "id": "7f38ac20-c3bd-4219-838c-7d91729b9ac5",
+          "role": "assistant",
+          "content": "Hello! I’m your Draftline × Webora RAG Project Consultant, ready to turn your vision into a polished blog site. To kick things off, could you tell me the main purpose of your website?",
+          "timestamp": "2026-12-30T12:08:29.100Z",
+          "category": "A. Basic Project Information",
+          "suggestedOptions": [
+            "Share industry news and insights",
+            "Provide tutorials and how‑to guides",
+            "Publish personal stories and experiences",
+            "Offer product reviews and recommendations"
+          ],
+          "ragReferences": [
+            {
+              "dataset": "content_dataset",
+              "category": "text_content",
+              "content": "Blog articles",
+              "score": 18.343
+            },
+            {
+              "dataset": "features_dataset",
+              "category": "content_management",
+              "content": "Blog publishing",
+              "score": 15.971
+            },
+            {
+              "dataset": "website_categories",
+              "category": "portfolio > questions",
+              "content": "Do you need a blog?",
+              "score": 11.024
+            },
+            {
+              "dataset": "website_categories",
+              "category": "portfolio > typical_pages",
+              "content": "Blog",
+              "score": 11.024
+            }
+          ]
+        },
+        {
+          "id": "de2d38e1-e20d-4b09-9344-b5fa114c744a",
+          "role": "user",
+          "content": "Provide tutorials and how‑to guides",
+          "timestamp": "2026-12-30T12:08:43.173Z"
+        },
+        {
+          "id": "c6aea9cf-1d2b-447e-8b9a-2c123e64e090",
+          "role": "assistant",
+          "content": "Who is the primary audience for your tutorials and how‑to guides?",
+          "timestamp": "2026-12-30T12:08:43.173Z",
+          "category": "A. Basic Project Information",
+          "suggestedOptions": [
+            "Industry professionals",
+            "Students & hobbyists",
+            "General consumers",
+            "Tech enthusiasts",
+            "Educators"
+          ],
+          "ragReferences": [
+            {
+              "dataset": "content_dataset",
+              "category": "video_content",
+              "content": "Tutorials",
+              "score": 11.195
+            },
+            {
+              "dataset": "content_dataset",
+              "category": "text_content",
+              "content": "Blog articles",
+              "score": 9.171
+            },
+            {
+              "dataset": "features_dataset",
+              "category": "content_management",
+              "content": "Blog publishing",
+              "score": 7.985
+            },
+            {
+              "dataset": "website_categories",
+              "category": "portfolio > questions",
+              "content": "Do you need a blog?",
+              "score": 5.512
+            },
+            {
+              "dataset": "website_categories",
+              "category": "portfolio > typical_pages",
+              "content": "Blog",
+              "score": 5.512
+            }
+          ]
+        },
+        {
+          "id": "bc362633-1712-48e0-be10-12ab53668163",
+          "role": "user",
+          "content": "Tech enthusiasts",
+          "timestamp": "2026-12-30T12:09:03.408Z"
+        },
+        {
+          "id": "bd9b1d0d-08f9-4718-b420-aa2ff2e3f385",
+          "role": "assistant",
+          "content": "Which industry best describes your blog’s focus?",
+          "timestamp": "2026-12-30T12:09:03.408Z",
+          "category": "A. Basic Project Information",
+          "suggestedOptions": [
+            "Technology",
+            "Education",
+            "Health & Wellness",
+            "Finance",
+            "Lifestyle"
+          ],
+          "ragReferences": [
+            {
+              "dataset": "content_dataset",
+              "category": "text_content",
+              "content": "Blog articles",
+              "score": 9.171
+            },
+            {
+              "dataset": "features_dataset",
+              "category": "content_management",
+              "content": "Blog publishing",
+              "score": 7.985
+            },
+            {
+              "dataset": "website_categories",
+              "category": "portfolio > questions",
+              "content": "Do you need a blog?",
+              "score": 5.512
+            },
+            {
+              "dataset": "website_categories",
+              "category": "portfolio > typical_pages",
+              "content": "Blog",
+              "score": 5.512
+            },
+            {
+              "dataset": "website_categories",
+              "category": "corporate > typical_pages",
+              "content": "Blog",
+              "score": 5.512
+            }
+          ]
+        }
+      ],
+      "completedSections": [
+        "A. Basic Project Information"
+      ],
+      "previousInteractionId": "chatcmpl-0984974e-7ba8-4e01-8fb3-e4625f06c737",
+      "updatedAt": "2026-12-30T12:09:03.408Z"
     }
   },
   "attachments": [],
@@ -4744,7 +4955,33 @@
       "createdAt": "2026-12-29T18:35:28.630Z"
     }
   ],
-  "applications": [],
+  "applications": [
+    {
+      "id": 1,
+      "projectId": 7,
+      "freelancerUserId": 6,
+      "coverLetter": "qwertyui",
+      "proposedPrice": null,
+      "estimatedTimeline": "",
+      "portfolioHighlightUrl": "",
+      "matchScore": 50,
+      "matchBreakdown": {
+        "skillsScore": 0,
+        "techScore": 50,
+        "categoryScore": 100,
+        "budgetScore": 70,
+        "experienceScore": 72,
+        "availabilityScore": 100,
+        "matchedSkills": [],
+        "matchedTech": [],
+        "summary": "Preferred category match · Available now"
+      },
+      "status": "submitted",
+      "contactUnlocked": false,
+      "createdAt": "2026-12-30T12:10:31.971Z",
+      "updatedAt": "2026-12-30T12:10:31.971Z"
+    }
+  ],
   "savedProjects": [],
   "recentlyViewed": [
     {
@@ -4755,12 +4992,42 @@
     {
       "userId": 6,
       "projectId": 7,
-      "viewedAt": "2026-12-29T18:37:01.679Z"
+      "viewedAt": "2026-12-30T12:10:01.301Z"
     }
   ],
-  "conversations": [],
-  "messages": [],
-  "notifications": [],
+  "conversations": [
+    {
+      "id": 1,
+      "projectId": 7,
+      "customerUserId": 3,
+      "freelancerUserId": 6,
+      "applicationId": 1,
+      "lastMessageAt": "2026-12-30T12:10:31.979Z",
+      "createdAt": "2026-12-30T12:10:31.976Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "conversationId": 1,
+      "senderUserId": 6,
+      "body": "Proposal submitted:\n\nqwertyui",
+      "isRead": true,
+      "createdAt": "2026-12-30T12:10:31.979Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": 1,
+      "userId": 3,
+      "type": "application_received",
+      "title": "New proposal received",
+      "body": "Prastut Mehta submitted a proposal for \"wertyuiop\".",
+      "linkPath": "/customer",
+      "isRead": false,
+      "createdAt": "2026-12-30T12:10:31.982Z"
+    }
+  ],
   "reports": [],
   "categories": [
     {

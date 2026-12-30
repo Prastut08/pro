@@ -64,7 +64,7 @@ export const AdminDashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [newTaxKind, setNewTaxKind] = useState<'category' | 'skill'>('category');
   const [newTaxName, setNewTaxName] = useState('');
-  const [platformName, setPlatformName] = useState('Draftline');
+  const [platformName, setPlatformName] = useState('BriefReady');
   const [allowPublicPreview, setAllowPublicPreview] = useState(true);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
@@ -219,7 +219,7 @@ export const AdminDashboard: React.FC = () => {
             className="inline-flex items-center gap-2 text-sm text-[#CBD5E1] hover:text-white cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Draftline
+            BriefReady
           </button>
           <span className="text-white/30">/</span>
           <span className="font-display text-sm font-bold">Admin Console</span>

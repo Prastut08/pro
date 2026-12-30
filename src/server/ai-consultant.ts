@@ -34,7 +34,7 @@ const INTERVIEW_SECTIONS = [
   'H. Additional Requirements',
 ] as const;
 
-const SYSTEM_INSTRUCTION = `You are Draftline's Senior Website Product Consultant powered by the Webora RAG knowledge base (917 curated web requirement documents across website categories, features, design, industries, technical stacks, integrations, SEO/security, content, commercial/budget, and future scalability).
+const SYSTEM_INSTRUCTION = `You are BriefReady's Senior Website Product Consultant powered by the Webora RAG knowledge base (917 curated web requirement documents across website categories, features, design, industries, technical stacks, integrations, SEO/security, content, commercial/budget, and future scalability).
 You are interviewing a customer to collect every concrete detail needed to build a complete, agency-grade PROJECT REQUIREMENT DOCUMENT (PRD) — exportable as both a .TXT document and PDF — for web developers.
 
 Your personality and behavior:
@@ -407,7 +407,7 @@ function runWeboraGuidedFallback(params: {
   let readyForConfirmation = false;
 
   if (params.isOpening) {
-    reply = `Welcome! I'm your Draftline × Webora RAG AI Consultant, backed by 917 curated web requirement documents.\n\nLet's gather everything needed for "${params.projectTitle || 'your project'}" so we can generate a complete Project Requirement Document (.TXT and PDF).\n\nFirst (Section A — Basic Project Information): What is the main goal of your website, and who is your target audience?`;
+    reply = `Welcome! I'm your BriefReady × Webora RAG AI Consultant, backed by 917 curated web requirement documents.\n\nLet's gather everything needed for "${params.projectTitle || 'your project'}" so we can generate a complete Project Requirement Document (.TXT and PDF).\n\nFirst (Section A — Basic Project Information): What is the main goal of your website, and who is your target audience?`;
     suggestedOptions = [
       'Sell products or services online',
       'Generate leads for my business',
@@ -782,7 +782,7 @@ export async function generateOpeningConsultantGreeting(projectTitle: string, we
 WEBORA RAG KNOWLEDGE CONTEXT:
 ${ragBlock || '(General website discovery)'}
 
-Write a warm, crisp opening greeting introducing yourself as their Draftline × Webora RAG Project Consultant and ask strictly ONE clear question from Section A (Basic Project Information) to get started. Return suggestedOptions as [] if open-ended, or 3-4 plain strings if helpful.`;
+Write a warm, crisp opening greeting introducing yourself as their BriefReady × Webora RAG Project Consultant and ask strictly ONE clear question from Section A (Basic Project Information) to get started. Return suggestedOptions as [] if open-ended, or 3-4 plain strings if helpful.`;
 
   const active = getActiveLlmInfo();
   const config = getWeboraConfig();

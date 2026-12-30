@@ -10,7 +10,6 @@ import {
   authFetch,
   resendVerificationEmail,
   resetPassword,
-  setLocalAuthToken,
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
@@ -148,35 +147,6 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
       await handleAssignRoleAndProceed(cred.user.displayName ?? undefined);
     } catch (err) {
       setError(formatFirebaseError(err));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleLocalQuickLogin = async () => {
-    setError(null);
-    setNotice(null);
-    setSubmitting(true);
-    try {
-      const fallbackEmail =
-        email.trim() || (isCustomer ? 'customer@draftline.local' : 'freelancer@draftline.local');
-      const fallbackName =
-        fullName.trim() || (isCustomer ? 'Customer Owner' : 'Freelancer Developer');
-      const res = await fetch('/api/auth/local-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: fallbackEmail,
-          fullName: fallbackName,
-          role,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? 'Local sign-in failed.');
-      setLocalAuthToken(json.token);
-      await refreshAccount();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in locally.');
     } finally {
       setSubmitting(false);
     }
@@ -366,7 +336,7 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
             className="inline-flex items-center gap-2 text-sm text-[#CBD5E1] hover:text-white cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Draftline
+            BriefReady
           </button>
         </div>
 
@@ -412,7 +382,7 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
             className="lg:hidden inline-flex items-center gap-2 text-sm text-[#78869B] hover:text-[#101D35] mb-6 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Draftline
+            Back to BriefReady
           </button>
 
           {!showOnboarding ? (
@@ -555,23 +525,12 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({ role }) => {
                         : 'Send Reset Link'}
                   {!submitting && <ArrowRight className="w-4 h-4" />}
                 </button>
-
-                {mode !== 'forgot' && (
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={handleLocalQuickLogin}
-                    className="w-full py-2.5 px-4 rounded-lg border border-[#315EAB]/30 bg-[#EEF3FB] hover:bg-[#315EAB] hover:text-white text-[#315EAB] text-xs font-semibold transition-colors disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    Instant Local Sign-In (Works Without Firebase Domain Setup)
-                  </button>
-                )}
               </form>
 
               <div className="mt-6 text-center text-xs text-[#78869B]">
                 {mode === 'signin' ? (
                   <>
-                    New to Draftline?{' '}
+                    New to BriefReady?{' '}
                     <button
                       type="button"
                       onClick={() => {

@@ -12,7 +12,7 @@ const AppRouter: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F5F7FB] flex items-center justify-center">
-        <p className="font-display text-sm font-semibold text-[#101D35]">Loading Draftline...</p>
+        <p className="font-display text-sm font-semibold text-[#101D35]">Loading BriefReady...</p>
       </div>
     );
   }

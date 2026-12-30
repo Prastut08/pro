@@ -489,7 +489,7 @@ export const FreelancerDashboard: React.FC = () => {
             onClick={() => navigate('/')}
             className="font-display text-lg font-bold tracking-tight text-white cursor-pointer"
           >
-            Draftline
+            BriefReady
           </button>
           <button
             type="button"
