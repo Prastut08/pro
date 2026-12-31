@@ -128,7 +128,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => unsubscribe();
   }, [refreshAccount]);
 
-  // Authenticated WebSocket connection for real-time messaging & notifications
+  // Authenticated WebSocket connection for real-time messaging & notifications.
+  // Same-origin (/ws) so it works behind any host and uses wss:// on https.
   useEffect(() => {
     const activeTokenSource = firebaseUser || getLocalAuthToken();
     if (!activeTokenSource) {
@@ -141,17 +142,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     let cancelled = false;
     let reconnectTimer: number | null = null;
+    let attempt = 0;
+
+    const clearReconnect = () => {
+      if (reconnectTimer !== null) {
+        window.clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    };
+
+    const resolveWebSocketUrl = (): string => {
+      const explicitWs = import.meta.env.VITE_WS_URL as string | undefined;
+      if (explicitWs && explicitWs.trim()) {
+        const trimmed = explicitWs.trim().replace(/\/+$/, '');
+        return trimmed.endsWith('/ws') ? trimmed : `${trimmed}/ws`;
+      }
+      const apiBase = import.meta.env.VITE_API_URL as string | undefined;
+      if (apiBase && apiBase.trim()) {
+        const url = new URL(apiBase.trim());
+        const wsProto = url.protocol === 'https:' ? 'wss:' : 'ws:';
+        return `${wsProto}//${url.host}/ws`;
+      }
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${protocol}//${window.location.host}/ws`;
+    };
+
+    const MAX_RECONNECT_ATTEMPTS = 10;
 
     const connect = async () => {
+      if (cancelled) return;
+      if (
+        wsRef.current &&
+        (wsRef.current.readyState === WebSocket.OPEN ||
+          wsRef.current.readyState === WebSocket.CONNECTING)
+      ) {
+        return;
+      }
       const localTok = getLocalAuthToken();
-      if (cancelled || (!auth.currentUser && !localTok)) return;
+      if (!auth.currentUser && !localTok) return;
       try {
         const token = auth.currentUser ? await auth.currentUser.getIdToken() : localTok!;
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+        const ws = new WebSocket(resolveWebSocketUrl());
         wsRef.current = ws;
 
         ws.onopen = () => {
+          attempt = 0;
           ws.send(JSON.stringify({ type: 'auth', token }));
         };
 
@@ -172,15 +207,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         };
 
-        ws.onclose = () => {
-          if (!cancelled) {
-            reconnectTimer = window.setTimeout(connect, 4000);
-          }
+        ws.onclose = (event) => {
+          if (wsRef.current === ws) wsRef.current = null;
+          if (cancelled || event.code === 1008 || attempt >= MAX_RECONNECT_ATTEMPTS) return;
+          // Bounded exponential backoff with jitter to avoid reconnect loops.
+          attempt += 1;
+          const base = Math.min(30_000, 1_000 * 2 ** Math.min(attempt - 1, 5));
+          const jitter = Math.random() * 1_000;
+          reconnectTimer = window.setTimeout(connect, base + jitter);
+        };
+
+        ws.onerror = () => {
+          // onclose follows; ensure no socket reference leaks.
+          if (wsRef.current === ws) wsRef.current = null;
         };
       } catch {
-        if (!cancelled) {
-          reconnectTimer = window.setTimeout(connect, 6000);
-        }
+        if (cancelled) return;
+        attempt += 1;
+        const base = Math.min(30_000, 1_000 * 2 ** Math.min(attempt - 1, 5));
+        const jitter = Math.random() * 1_000;
+        reconnectTimer = window.setTimeout(connect, base + jitter);
       }
     };
 
@@ -188,7 +234,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return () => {
       cancelled = true;
-      if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
+      clearReconnect();
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;

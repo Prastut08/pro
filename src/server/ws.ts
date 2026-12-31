@@ -10,6 +10,8 @@ interface AuthenticatedSocket extends WebSocket {
 const clientsByUser = new Map<number, Set<AuthenticatedSocket>>();
 
 export function setupWebSocketServer(server: HttpServer) {
+  // Attached to the exact HTTP server Express listens on, so `/ws` shares the
+  // same origin/port as `/api` and works same-origin (wss:// on Render).
   const wss = new WebSocketServer({ server, path: '/ws' });
 
   const heartbeat = setInterval(() => {
@@ -22,7 +24,7 @@ export function setupWebSocketServer(server: HttpServer) {
       ws.isAlive = false;
       ws.ping();
     });
-  }, 30000);
+  }, 30_000);
 
   wss.on('close', () => {
     clearInterval(heartbeat);
@@ -40,6 +42,8 @@ export function setupWebSocketServer(server: HttpServer) {
       try {
         const payload = JSON.parse(data.toString()) as { type?: string; token?: string };
         if (payload.type === 'auth' && typeof payload.token === 'string') {
+          // A socket may only authenticate once; reject re-auth to avoid leaks.
+          if (ws.userId !== undefined) return;
           const decoded = await verifyAuthToken(payload.token);
           const dbUser = await syncFirebaseUser(decoded);
           ws.userId = dbUser.id;
@@ -52,6 +56,7 @@ export function setupWebSocketServer(server: HttpServer) {
       } catch (err) {
         console.warn('WebSocket auth failed:', err instanceof Error ? err.message : err);
         ws.send(JSON.stringify({ type: 'auth:error' }));
+        ws.close(1008, 'Authentication failed');
       }
     });
 

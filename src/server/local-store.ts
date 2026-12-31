@@ -2,9 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import type { ChatMessageEntry, MatchBreakdown, ProjectBriefData } from '../db/schema.ts';
 
-export function isPostgresConfigured(): boolean {
-  return Boolean(process.env['SQL_HOST']?.trim());
-}
+import { isPostgresConfigured } from '../db/index.ts';
+
+// Exported for compatibility with existing imports; PG is "configured" when a
+// usable connection string exists (DATABASE_URL or the legacy SQL_* variables).
+export { isPostgresConfigured };
 
 export interface LocalUser {
   id: number;

@@ -195,8 +195,21 @@ authRouter.post('/auth/select-role', requireAuth, async (req: AuthRequest, res) 
     const user = req.dbUser!;
     const { role, fullName } = parsed.data;
 
+    console.info('[auth/select-role] Request received', {
+      userId: user.id,
+      uid: user.uid,
+      currentRole: user.role,
+      requestedRole: role,
+    });
+
     // Allow users who are unassigned to pick their role, or allow admins to test role switch safely while keeping isAdmin via email.
     if (user.role !== 'unassigned' && user.role !== role && !isAdminEmail(user.email)) {
+      console.warn('[auth/select-role] Rejected role change', {
+        userId: user.id,
+        uid: user.uid,
+        currentRole: user.role,
+        requestedRole: role,
+      });
       res.status(403).json({
         error: `This account is already registered as a ${user.role}. Please use a separate account for ${role} access.`,
       });
@@ -226,34 +239,43 @@ authRouter.post('/auth/select-role', requireAuth, async (req: AuthRequest, res) 
       });
       return;
     }
-    const [updated] = await db
-      .update(users)
-      .set({
-        role: user.role === 'admin' ? 'admin' : role,
-        displayName: nextDisplayName,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, user.id))
-      .returning();
 
-    if (role === 'customer') {
-      await db
-        .insert(customerProfiles)
-        .values({
-          userId: user.id,
-          fullName: nextDisplayName,
+    // Atomically update the role and create the matching profile in one
+    // transaction so a partial role/profile write can never persist.
+    const updated = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(users)
+        .set({
+          role: user.role === 'admin' ? 'admin' : role,
+          displayName: nextDisplayName,
+          updatedAt: new Date(),
         })
-        .onConflictDoNothing({ target: customerProfiles.userId });
-    } else {
-      await db
-        .insert(freelancerProfiles)
-        .values({
-          userId: user.id,
-          fullName: nextDisplayName,
-          photoUrl: user.photoUrl,
-        })
-        .onConflictDoNothing({ target: freelancerProfiles.userId });
-    }
+        .where(eq(users.id, user.id))
+        .returning();
+      if (!row) throw new Error('User row not found during role assignment.');
+
+      if (role === 'customer') {
+        await tx
+          .insert(customerProfiles)
+          .values({ userId: user.id, fullName: nextDisplayName })
+          .onConflictDoNothing({ target: customerProfiles.userId });
+      } else {
+        await tx
+          .insert(freelancerProfiles)
+          .values({
+            userId: user.id,
+            fullName: nextDisplayName,
+            photoUrl: user.photoUrl,
+          })
+          .onConflictDoNothing({ target: freelancerProfiles.userId });
+      }
+      console.info('[auth/select-role] Transaction committed', {
+        userId: row.id,
+        uid: row.uid,
+        assignedRole: row.role,
+      });
+      return row;
+    });
 
     res.json({
       user: {
@@ -270,8 +292,16 @@ authRouter.post('/auth/select-role', requireAuth, async (req: AuthRequest, res) 
       },
     });
   } catch (error) {
-    console.error('POST /api/auth/select-role failed:', error);
-    res.status(500).json({ error: 'Unable to save your role selection.' });
+    // Log full server-side detail for diagnosis; return a generic message so
+    // no connection strings, keys, or schema internals leak to the browser.
+    const requestedRole = (req.body as { role?: string } | undefined)?.role;
+    console.error('POST /api/auth/select-role failed:', {
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      userId: req.dbUser?.id,
+      requestedRole,
+    });
+    res.status(500).json({ error: 'Unable to save your role selection. Please try again.' });
   }
 });
 
